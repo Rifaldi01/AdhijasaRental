@@ -74,6 +74,18 @@ return new class extends Migration
             });
         }
 
+        if (! Schema::hasTable('rental_accessory_stocks')) {
+            Schema::create('rental_accessory_stocks', function (Blueprint $table) {
+                $table->id();
+                $table->foreignId('accessory_id')->constrained('rental_accessories')->cascadeOnDelete();
+                $table->foreignId('division_id')->constrained('rental_divisions')->cascadeOnDelete();
+                $table->unsignedInteger('quantity')->default(0);
+                $table->unsignedInteger('reserved_quantity')->default(0);
+                $table->timestamps();
+                $table->unique(['accessory_id', 'division_id'], 'rental_accessory_division_unique');
+            });
+        }
+
         if (! Schema::hasTable('rental_stock_movements')) {
             Schema::create('rental_stock_movements', function (Blueprint $table) {
                 $table->id();
@@ -157,6 +169,63 @@ return new class extends Migration
                 $table->timestamps();
                 $table->unique(['partner_id', 'entity_type', 'local_identifier'], 'integration_mapping_local_unique');
                 $table->unique(['partner_id', 'entity_type', 'external_identifier'], 'integration_mapping_external_unique');
+            });
+        }
+
+        if (! Schema::hasTable('integration_requests')) {
+            Schema::create('integration_requests', function (Blueprint $table) {
+                $table->id();
+                $table->uuid('uuid')->unique();
+                $table->string('request_number', 60)->unique();
+                $table->foreignId('partner_id')->constrained('integration_partners')->cascadeOnDelete();
+                $table->string('direction', 12);
+                $table->string('requesting_system', 60);
+                $table->string('fulfilling_system', 60);
+                $table->string('status', 24)->default('pending');
+                $table->string('idempotency_key', 120)->nullable()->unique();
+                $table->text('notes')->nullable();
+                $table->foreignId('requested_by')->nullable()->constrained('users')->nullOnDelete();
+                $table->foreignId('approved_by')->nullable()->constrained('users')->nullOnDelete();
+                $table->timestamp('approved_at')->nullable();
+                $table->timestamp('completed_at')->nullable();
+                $table->timestamps();
+                $table->index(['direction', 'status']);
+            });
+        }
+
+        if (! Schema::hasTable('integration_request_details')) {
+            Schema::create('integration_request_details', function (Blueprint $table) {
+                $table->id();
+                $table->foreignId('integration_request_id')->constrained('integration_requests')->cascadeOnDelete();
+                $table->string('item_type', 20);
+                $table->string('local_identifier', 120)->nullable();
+                $table->string('external_identifier', 120)->nullable();
+                $table->string('serial_number', 120)->nullable();
+                $table->string('item_name', 160);
+                $table->unsignedInteger('requested_quantity')->default(1);
+                $table->unsignedInteger('approved_quantity')->default(0);
+                $table->unsignedInteger('fulfilled_quantity')->default(0);
+                $table->timestamps();
+                $table->index(['item_type', 'serial_number']);
+            });
+        }
+
+        if (! Schema::hasTable('integration_outbox')) {
+            Schema::create('integration_outbox', function (Blueprint $table) {
+                $table->id();
+                $table->uuid('event_uuid')->unique();
+                $table->foreignId('partner_id')->nullable()->constrained('integration_partners')->nullOnDelete();
+                $table->string('event_type', 100);
+                $table->string('aggregate_type', 80);
+                $table->string('aggregate_id', 120);
+                $table->json('payload');
+                $table->string('status', 20)->default('pending');
+                $table->unsignedSmallInteger('attempts')->default(0);
+                $table->timestamp('available_at')->nullable();
+                $table->timestamp('processed_at')->nullable();
+                $table->text('last_error')->nullable();
+                $table->timestamps();
+                $table->index(['status', 'available_at']);
             });
         }
 
