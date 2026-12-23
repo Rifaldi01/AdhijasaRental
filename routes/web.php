@@ -41,6 +41,11 @@ Route::middleware(['auth', 'verified', 'role:superAdmin|admin|manager|gudang'])
         Route::get('/notifications/{id}', [NotificationController::class, 'read'])->name('notifications.read');
         Route::resource('customers', CustomerController::class)->middleware('role:superAdmin|admin|manager');
         Route::resource('rentals', RentalController::class)->middleware('role:superAdmin|admin|manager');
+        Route::resource('transfers', RentalTransferController::class)->only(['index','create','store','show']);
+        Route::patch('/transfers/{transfer}/approve', [RentalTransferController::class, 'approve'])->name('transfers.approve');
+        Route::patch('/transfers/{transfer}/ship', [RentalTransferController::class, 'ship'])->name('transfers.ship');
+        Route::patch('/transfers/{transfer}/receive', [RentalTransferController::class, 'receive'])->name('transfers.receive');
+        Route::patch('/transfers/{transfer}/reject', [RentalTransferController::class, 'reject'])->name('transfers.reject');
         Route::post('/rentals/{rental}/debts', [DebtController::class, 'store'])->middleware('role:superAdmin|admin|manager')->name('rentals.debts.store');
         Route::delete('/rentals/{rental}/debts/{debt}', [DebtController::class, 'destroy'])->middleware('role:superAdmin|admin|manager')->name('rentals.debts.destroy');
         Route::post('/rentals/{rental}/problems', [ProblemController::class, 'store'])->name('rentals.problems.store');
