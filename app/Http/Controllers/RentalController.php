@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Customer;
+use App\Models\Bank;
 use App\Models\Rental;
 use App\Models\RentalAccessory;
 use App\Models\RentalItem;
@@ -82,10 +83,11 @@ class RentalController extends Controller
 
     public function show(Rental $rental): View
     {
-        $rental->load(['customer', 'accessories']);
+        $rental->load(['customer', 'accessories', 'debts.bank', 'problems']);
+        $banks = Bank::orderBy('name')->get();
         $rentalItems = RentalItem::whereIn('id', $rental->item_id ?? [])->get();
 
-        return view('rentals.show', compact('rental', 'rentalItems'));
+        return view('rentals.show', compact('rental', 'rentalItems', 'banks'));
     }
 
     public function edit(Rental $rental): View
