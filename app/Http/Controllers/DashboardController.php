@@ -58,6 +58,9 @@ class DashboardController extends Controller
                 'available_items' => $availableItems,
                 'divisions' => $count('rental_divisions'),
                 'low_stock' => $lowStock,
+                'pending_division_loans' => Schema::hasTable('rental_divisis') && Schema::hasColumn('rental_divisis', 'status')
+                    ? DB::table('rental_divisis')->where('status', 'pending')->count()
+                    : 0,
                 'pending_transfers' => Schema::hasTable('rental_transfers')
                     && Schema::hasColumn('rental_transfers', 'status')
                         ? DB::table('rental_transfers')->where('status', 'pending')->count()
