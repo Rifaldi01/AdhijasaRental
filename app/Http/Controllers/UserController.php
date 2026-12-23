@@ -105,13 +105,4 @@ class UserController extends Controller
 
         return redirect()->route('superadmin.users.index')->with('status', 'Akun pengguna berhasil diperbarui.');
     }
-
-    public function destroy(User $user): RedirectResponse
-    {
-        abort_if($user->hasRole('superAdmin') || $user->is(auth()->user()), 403);
-
-        $user->delete();
-
-        return redirect()->route('superadmin.users.index')->with('status', 'Akun pengguna berhasil dihapus.');
-    }
 }
