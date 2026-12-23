@@ -46,7 +46,7 @@ class Rental extends Model
             ->withTimestamps();
     }
 
-    public function debts()
+    public function problems()\n    {\n        return $this->hasMany(Problem::class);\n    }\n\n    public function debts()
     {
         return $this->hasMany(Debt::class);
     }
