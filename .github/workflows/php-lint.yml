@@ -51,6 +51,8 @@ jobs:
         run: |
           php artisan route:list --except-vendor
           php artisan view:cache
+      - name: Run automated tests
+        run: php artisan test
       - name: Build frontend assets
         run: |
           npm ci
