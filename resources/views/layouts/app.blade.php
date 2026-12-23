@@ -14,12 +14,10 @@
     @stack('styles')
 </head>
 <body class="app-body">
-<div class="app-shell">
+<div class="app-shell {{ auth()->check() ? '' : 'guest-shell' }}">
+    @auth
     <aside class="sidebar" id="appSidebar">
-        <a href="{{ route('dashboard') }}" class="brand">
-            <span class="brand-mark"><i class="bi bi-box-seam"></i></span>
-            <span class="brand-copy"><strong>ADHIJASA</strong><small>RENTAL MANAGEMENT</small></span>
-        </a>
+        <a href="{{ route('dashboard') }}" class="brand"><span class="brand-mark"><i class="bi bi-box-seam"></i></span><span class="brand-copy"><strong>ADHIJASA</strong><small>RENTAL MANAGEMENT</small></span></a>
         <div class="sidebar-label">WORKSPACE</div>
         <nav class="sidebar-nav">
             <a href="{{ route('dashboard') }}" class="sidebar-link {{ request()->routeIs('dashboard') ? 'active' : '' }}"><i class="bi bi-grid-1x2"></i><span>Dashboard</span></a>
@@ -36,24 +34,25 @@
         </nav>
         <div class="sidebar-bottom">
             <div class="support-card"><span class="support-icon"><i class="bi bi-shield-check"></i></span><strong>Data tetap aman</strong><p>Aktivitas stok dirancang dengan riwayat dan jejak audit.</p></div>
-            <div class="sidebar-user">
-                <div class="avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</div>
-                <div class="user-meta"><strong>{{ auth()->user()->name }}</strong><small>{{ auth()->user()->getRoleNames()->first() ?? 'User' }}</small></div>
-                <form method="POST" action="{{ route('logout') }}">@csrf<button class="logout-button" type="submit" title="Keluar"><i class="bi bi-box-arrow-right"></i></button></form>
-            </div>
+            <div class="sidebar-user"><div class="avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</div><div class="user-meta"><strong>{{ auth()->user()->name }}</strong><small>{{ auth()->user()->getRoleNames()->first() ?? 'User' }}</small></div><form method="POST" action="{{ route('logout') }}">@csrf<button class="logout-button" type="submit" title="Keluar"><i class="bi bi-box-arrow-right"></i></button></form></div>
         </div>
     </aside>
-    <main class="main-area">
+    @endauth
+    <main class="main-area {{ auth()->check() ? '' : 'guest-main' }}">
+        @auth
         <header class="topbar">
             <button class="mobile-menu" id="sidebarToggle" type="button" aria-label="Buka menu"><i class="bi bi-list"></i></button>
             <div class="breadcrumb-line"><span>Workspace</span><i class="bi bi-chevron-right"></i><strong>@yield('breadcrumb', 'Dashboard')</strong></div>
             <div class="topbar-right"><span class="system-status"><span></span> Sistem aktif</span><div class="topbar-date"><i class="bi bi-calendar3"></i> {{ now()->translatedFormat('d F Y') }}</div></div>
         </header>
-        <div class="page-content">
+        @endauth
+        <div class="page-content {{ auth()->check() ? '' : 'guest-content' }}">
             @if(session('status'))<div class="alert alert-success border-0 shadow-sm">{{ session('status') }}</div>@endif
             @yield('content')
         </div>
+        @auth
         <footer class="app-footer"><span>© {{ date('Y') }} AdhijasaRental</span><span>Rental Operations Platform</span></footer>
+        @endauth
     </main>
 </div>
 @stack('scripts')
