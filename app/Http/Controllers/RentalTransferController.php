@@ -147,6 +147,9 @@ class RentalTransferController extends Controller
                 }
                 $before = $stock->quantity;
                 $stock->decrement('quantity', $qty);
+                if ($lockedTransfer->destination_division_id === null) {
+                    RentalAccessory::whereKey($detail->item_id)->lockForUpdate()->firstOrFail()->decrement('stock', $qty);
+                }
                 $detail->update(['approved_quantity' => $qty, 'shipped_quantity' => $qty]);
                 RentalStockMovement::create([
                     'accessory_id' => $detail->item_id, 'division_id' => $lockedTransfer->source_division_id,
@@ -285,7 +288,6 @@ class RentalTransferController extends Controller
                 $stock = RentalAccessoryStock::whereKey($stock->id)->lockForUpdate()->firstOrFail();
                 $before = $stock->quantity;
                 $stock->increment('quantity', $qty);
-                $accessory->increment('stock', $qty);
                 $detail->update(['received_quantity' => $qty]);
                 RentalStockMovement::create([
                     'accessory_id' => $detail->item_id, 'division_id' => $lockedTransfer->destination_division_id,
