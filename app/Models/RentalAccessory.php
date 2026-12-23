@@ -24,6 +24,11 @@ class RentalAccessory extends Model
         return $this->belongsTo(RentalCategory::class, 'category_id');
     }
 
+    public function stocks()
+    {
+        return $this->hasMany(RentalAccessoryStock::class, 'accessory_id');
+    }
+
     public function movements()
     {
         return $this->hasMany(RentalStockMovement::class, 'accessory_id');
