@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\CustomerController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -18,5 +19,7 @@ Auth::routes([
 Route::middleware(['auth', 'verified', 'role:superAdmin|admin|manager|gudang'])
     ->group(function () {
         Route::get('/dashboard', DashboardController::class)->name('dashboard');
+        Route::resource('customers', CustomerController::class);
+        Route::delete('/customers/{customer}/images', [CustomerController::class, 'deleteImage'])->name('customers.images.destroy');
         Route::redirect('/home', '/dashboard')->name('home');
     });
