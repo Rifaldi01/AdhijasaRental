@@ -23,7 +23,6 @@ class ProblemController extends Controller
             'rental_id' => $rental->id, 'description' => $data['description'],
             'status' => 'open', 'reported_by' => auth()->id(),
         ]);
-        if ($rental->status === 1) $rental->update(['status' => 2]);
         return back()->with('status', 'Kendala rental berhasil dicatat.');
     }
 
