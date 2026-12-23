@@ -1,9 +1,10 @@
 name: PHP syntax validation
 on:
   push:
-    branches: [main, feature/rentalapp-parity]
+    branches: ['**']
   pull_request:
     branches: [main]
+  workflow_dispatch:
 jobs:
   php-lint:
     runs-on: ubuntu-latest
