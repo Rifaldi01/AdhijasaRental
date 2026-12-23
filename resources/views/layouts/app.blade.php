@@ -23,6 +23,7 @@
             <a href="{{ route('dashboard') }}" class="sidebar-link {{ request()->routeIs('dashboard') ? 'active' : '' }}"><i class="bi bi-grid-1x2"></i><span>Dashboard</span></a>
             <div class="sidebar-label sidebar-label-spaced">OPERASIONAL</div>
             <a href="{{ route('customers.index') }}" class="sidebar-link {{ request()->routeIs('customers.*') ? 'active' : '' }}"><i class="bi bi-people"></i><span>Data Customer</span></a>
+            <a href="{{ route('rentals.index') }}" class="sidebar-link {{ request()->routeIs('rentals.*') ? 'active' : '' }}"><i class="bi bi-clipboard2-check"></i><span>Data Rental</span></a>
             <a href="#" class="sidebar-link is-disabled" aria-disabled="true"><i class="bi bi-boxes"></i><span>Data Accessories</span><em>Segera</em></a>
             <a href="#" class="sidebar-link is-disabled" aria-disabled="true"><i class="bi bi-upc-scan"></i><span>Data Item</span><em>Segera</em></a>
             <a href="#" class="sidebar-link is-disabled" aria-disabled="true"><i class="bi bi-arrow-left-right"></i><span>Transfer Stok</span><em>Segera</em></a>
