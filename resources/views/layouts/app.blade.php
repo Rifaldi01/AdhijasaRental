@@ -23,13 +23,17 @@
         <nav class="sidebar-nav" aria-label="Menu aplikasi">
             <a href="{{ route('dashboard') }}" class="sidebar-link {{ request()->routeIs('dashboard') ? 'active' : '' }}"><i class="bi bi-grid-1x2"></i><span>Dashboard</span></a>
 
-            @if(auth()->user()->hasAnyRole(['superAdmin', 'manager', 'admin']))
+            @if(auth()->user()->hasAnyRole(['superAdmin', 'manager', 'admin', 'gudang']))
                 <details class="sidebar-group" {{ request()->routeIs('customers.*', 'rentals.*', 'problems.*') ? 'open' : '' }}>
                     <summary class="sidebar-group-toggle"><i class="bi bi-calendar2-check"></i><span>Rental</span><i class="bi bi-chevron-down sidebar-chevron"></i></summary>
                     <div class="sidebar-submenu">
-                        <a href="{{ route('customers.index') }}" class="sidebar-link {{ request()->routeIs('customers.*') ? 'active' : '' }}"><i class="bi bi-people"></i><span>Data Customer</span></a>
+                        @if(auth()->user()->hasAnyRole(['superAdmin', 'manager', 'admin']))
+                            <a href="{{ route('customers.index') }}" class="sidebar-link {{ request()->routeIs('customers.*') ? 'active' : '' }}"><i class="bi bi-people"></i><span>Data Customer</span></a>
+                        @endif
                         <a href="{{ route('rentals.index') }}" class="sidebar-link {{ request()->routeIs('rentals.*') ? 'active' : '' }}"><i class="bi bi-clipboard2-check"></i><span>Data Rental</span></a>
-                        <a href="{{ route('problems.index') }}" class="sidebar-link {{ request()->routeIs('problems.*') ? 'active' : '' }}"><i class="bi bi-exclamation-diamond"></i><span>Kendala Rental</span></a>
+                        @if(auth()->user()->hasAnyRole(['superAdmin', 'manager', 'admin']))
+                            <a href="{{ route('problems.index') }}" class="sidebar-link {{ request()->routeIs('problems.*') ? 'active' : '' }}"><i class="bi bi-exclamation-diamond"></i><span>Kendala Rental</span></a>
+                        @endif
                     </div>
                 </details>
 
