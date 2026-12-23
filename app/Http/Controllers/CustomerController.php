@@ -31,7 +31,7 @@ class CustomerController extends Controller
 
     public function create(): View
     {
-        return view('customers.form', ['customer' => new Customer()]);
+        return view('customers.create', ['customer' => new Customer()]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -57,7 +57,7 @@ class CustomerController extends Controller
 
     public function edit(Customer $customer): View
     {
-        return view('customers.form', compact('customer'));
+        return view('customers.edit', compact('customer'));
     }
 
     public function update(Request $request, Customer $customer): RedirectResponse
