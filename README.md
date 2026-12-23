@@ -127,3 +127,8 @@ php artisan schedule:work
 ```
 
 Pada server, daftarkan Laravel Scheduler melalui cron sesuai dokumentasi Laravel.
+
+
+## Validasi otomatis
+
+GitHub Actions menjalankan instalasi dependency, pemeriksaan route Laravel, kompilasi Blade, build asset frontend, dan PHP syntax lint pada setiap push ke branch.
