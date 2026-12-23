@@ -15,6 +15,7 @@ use App\Http\Controllers\MaintenanceController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\BankController;
 use App\Http\Controllers\MaintenanceAccessoryController;
+use App\Http\Controllers\NotificationController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -32,6 +33,8 @@ Auth::routes([
 Route::middleware(['auth', 'verified', 'role:superAdmin|admin|manager|gudang'])
     ->group(function () {
         Route::get('/dashboard', DashboardController::class)->name('dashboard');
+        Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+        Route::get('/notifications/{id}', [NotificationController::class, 'read'])->name('notifications.read');
         Route::resource('customers', CustomerController::class)->middleware('role:superAdmin|admin|manager');
         Route::resource('rentals', RentalController::class)->middleware('role:superAdmin|admin|manager');
         Route::post('/rentals/{rental}/debts', [DebtController::class, 'store'])->middleware('role:superAdmin|admin|manager')->name('rentals.debts.store');
