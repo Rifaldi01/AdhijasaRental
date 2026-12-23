@@ -70,7 +70,7 @@ Artisan::command('integration:dispatch-outbox', function () {
 
             $attempts = $event->attempts + 1;
             $event->update(['status' => 'failed', 'attempts' => $attempts, 'last_error' => $response->body(), 'available_at' => now()->addMinutes(min(60, 2 ** min($attempts, 6)))]);
-        } catch (\\Throwable $exception) {
+        } catch (\Throwable $exception) {
             $attempts = $event->attempts + 1;
             $event->update(['status' => 'failed', 'attempts' => $attempts, 'last_error' => $exception->getMessage(), 'available_at' => now()->addMinutes(min(60, 2 ** min($attempts, 6)))]);
         }
