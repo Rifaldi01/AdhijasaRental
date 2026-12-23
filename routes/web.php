@@ -13,6 +13,7 @@ use App\Http\Controllers\DebtController;
 use App\Http\Controllers\ProblemController;
 use App\Http\Controllers\MaintenanceController;
 use App\Http\Controllers\ServiceController;
+use App\Http\Controllers\DebtServiceController;
 use App\Http\Controllers\BankController;
 use App\Http\Controllers\MaintenanceAccessoryController;
 use App\Http\Controllers\NotificationController;
@@ -48,6 +49,9 @@ Route::middleware(['auth', 'verified', 'role:superAdmin|admin|manager|gudang'])
         Route::patch('/maintenances/{maintenance}/complete', [MaintenanceController::class, 'complete'])->name('maintenances.complete');
         Route::get('/services', [ServiceController::class, 'index'])->name('services.index');
         Route::get('/services/create', [ServiceController::class, 'create'])->name('services.create');
+        Route::get('/services/{service}', [ServiceController::class, 'show'])->name('services.show');
+        Route::post('/services/{service}/payments', [DebtServiceController::class, 'store'])->name('services.payments.store');
+        Route::delete('/services/{service}/payments/{payment}', [DebtServiceController::class, 'destroy'])->name('services.payments.destroy');
         Route::post('/services', [ServiceController::class, 'store'])->name('services.store');
         Route::patch('/services/{service}/status', [ServiceController::class, 'updateStatus'])->name('services.status');
         Route::get('/banks', [BankController::class, 'index'])->name('banks.index');
