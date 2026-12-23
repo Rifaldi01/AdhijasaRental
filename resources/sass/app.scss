@@ -34,7 +34,9 @@ a { text-decoration:none; }
 .user-meta strong { overflow:hidden; color:white; font-size:11px; text-overflow:ellipsis; white-space:nowrap; }
 .user-meta small { color:#9eb6aa; font-size:10px; text-transform:capitalize; }
 .logout-button { border:0; color:#a8bdb4; background:transparent; font-size:17px; }
-.main-area { min-height:100vh; margin-left:258px; display:flex; flex-direction:column; }\n.guest-main { margin-left:0; }\n.guest-content { max-width:none; padding:0; }
+.main-area { min-height:100vh; margin-left:258px; display:flex; flex-direction:column; }
+.guest-main { margin-left:0; }
+.guest-content { max-width:none; padding:0; }
 .topbar { position:sticky; top:0; z-index:20; display:flex; height:70px; align-items:center; justify-content:space-between; padding:0 38px; border-bottom:1px solid var(--line); background:rgba(255,255,255,.92); backdrop-filter:blur(14px); }
 .breadcrumb-line { display:flex; align-items:center; gap:11px; color:#9aa6a1; font-size:11px; }
 .breadcrumb-line i { font-size:9px; }
