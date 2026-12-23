@@ -9,6 +9,7 @@ use App\Models\RentalItem;
 use App\Models\RentalStockMovement;
 use App\Models\RentalTransfer;
 use App\Models\RentalTransferDetail;
+use App\Support\OperationsNotifier;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -82,6 +83,7 @@ class RentalTransferController extends Controller
             }
         });
 
+        OperationsNotifier::roles(['superAdmin','manager','admin'], 'Permintaan transfer baru', 'Ada permintaan perpindahan stok antar divisi.', route('transfers.index'));
         return redirect()->route('transfers.index')->with('status', 'Permintaan transfer berhasil dibuat.');
     }
 
@@ -96,6 +98,7 @@ class RentalTransferController extends Controller
         abort_unless(auth()->user()->hasAnyRole(['superAdmin', 'manager', 'admin']), 403);
         abort_unless($transfer->status === 'pending', 409);
         $transfer->update(['status' => 'approved', 'approved_by' => auth()->id(), 'approved_at' => now()]);
+        OperationsNotifier::roles(['gudang'], 'Transfer disetujui', 'Transfer disetujui dan siap diproses oleh gudang.', route('transfers.index'));
         return back()->with('status', 'Transfer disetujui. Menunggu pengiriman dari gudang asal.');
     }
 
@@ -142,6 +145,7 @@ class RentalTransferController extends Controller
             $lockedTransfer->update(['status' => 'shipped', 'shipped_by' => auth()->id(), 'shipped_at' => now()]);
         });
 
+        OperationsNotifier::roles(['superAdmin','manager','admin'], 'Transfer dikirim', 'Barang transfer sedang dalam perjalanan ke divisi tujuan.', route('transfers.index'));
         return back()->with('status', 'Transfer berhasil dikirim. Stok sedang dalam perjalanan.');
     }
 
@@ -187,6 +191,7 @@ class RentalTransferController extends Controller
             $lockedTransfer->update(['status' => 'received', 'received_by' => auth()->id(), 'received_at' => now()]);
         });
 
+        OperationsNotifier::roles(['superAdmin','manager','admin'], 'Transfer diterima', 'Penerimaan transfer telah dikonfirmasi.', route('transfers.index'));
         return back()->with('status', 'Transfer diterima. Lokasi item dan stok divisi tujuan telah diperbarui.');
     }
 
