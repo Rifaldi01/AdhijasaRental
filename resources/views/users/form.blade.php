@@ -11,11 +11,11 @@
         <h1>{{ $editing ? 'Edit Akun Pengguna' : 'Buat Akun Pengguna' }}</h1>
         <p>{{ $editing ? 'Perbarui identitas, role, atau password pengguna.' : 'Tambahkan akun staf dan tentukan hak aksesnya.' }}</p>
     </div>
-    <a href="{{ route('users.index') }}" class="btn btn-light"><i class="bi bi-arrow-left me-1"></i> Kembali</a>
+    <a href="{{ route('superadmin.users.index') }}" class="btn btn-light"><i class="bi bi-arrow-left me-1"></i> Kembali</a>
 </section>
 
 <section class="content-panel p-4">
-    <form method="POST" action="{{ $editing ? route('users.update', $user) : route('users.store') }}">
+    <form method="POST" action="{{ $editing ? route('superadmin.users.update', $user) : route('superadmin.users.store') }}">
         @csrf
         @if($editing) @method('PUT') @endif
         <div class="row g-3">
@@ -53,7 +53,7 @@
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mt-4 pt-3 border-top">
             <p class="text-muted small mb-0"><i class="bi bi-envelope-check me-1"></i> Pengguna baru wajib memverifikasi email sebelum login.</p>
             <div class="d-flex gap-2">
-                <a href="{{ route('users.index') }}" class="btn btn-light">Batal</a>
+                <a href="{{ route('superadmin.users.index') }}" class="btn btn-light">Batal</a>
                 <button type="submit" class="btn btn-primary"><i class="bi bi-check2 me-1"></i> {{ $editing ? 'Simpan Perubahan' : 'Buat Akun' }}</button>
             </div>
         </div>
