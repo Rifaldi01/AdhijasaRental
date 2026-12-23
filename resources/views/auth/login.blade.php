@@ -5,7 +5,7 @@
 @section('content')
 <div class="auth-wrap">
     <div class="auth-panel">
-        <div class="auth-brand"><span class="brand-mark"><i class="bi bi-box-seam"></i></span><div><strong>ADHIJASA</strong><small>RENTAL MANAGEMENT</small></div></div>
+        <div class="auth-brand"><span class="auth-logo-wrap"><img src="{{ asset('logo/logo-adhijasa.png') }}" alt="Logo Adhijasa" class="auth-logo"></span><div><strong>ADHIJASA</strong><small>RENTAL MANAGEMENT</small></div></div>
         <div class="auth-heading"><span class="eyebrow"><span></span> WELCOME BACK</span><h1>Masuk ke akun Anda</h1><p>Kelola operasional rental dengan lebih terstruktur.</p></div>
         <form method="POST" action="{{ route('login') }}" class="auth-form">
             @csrf
