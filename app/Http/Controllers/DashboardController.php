@@ -51,6 +51,8 @@ class DashboardController extends Controller
 
         return view('dashboard.index', [
             'stats' => [
+                'customers' => $count('customers'),
+                'rentals' => $count('rentals'),
                 'accessories' => $count('rental_accessories'),
                 'items' => $count('rental_items'),
                 'available_items' => $availableItems,
