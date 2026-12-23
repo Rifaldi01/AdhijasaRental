@@ -9,6 +9,7 @@ use App\Models\RentalDivision;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class RentalAccessoryController extends Controller
@@ -44,7 +45,7 @@ class RentalAccessoryController extends Controller
             RentalAccessoryStock::create(['accessory_id' => $accessory->id, 'division_id' => $divisionId, 'quantity' => $initial, 'reserved_quantity' => 0]);
             if ($initial > 0) {
                 RentalStockMovement::create([
-                    'accessory_id' => $accessory->id, 'division_id' => null,
+                    'accessory_id' => $accessory->id, 'division_id' => $divisionId,
                     'movement_type' => 'opening', 'quantity' => $initial,
                     'stock_before' => 0, 'stock_after' => $initial,
                     'reference_type' => RentalAccessory::class, 'reference_id' => $accessory->id,
