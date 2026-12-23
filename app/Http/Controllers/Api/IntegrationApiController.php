@@ -75,6 +75,7 @@ class IntegrationApiController extends Controller
             ['code'=>'PENJUALAN_APP'],
             ['uuid'=>(string)Str::uuid(),'name'=>'PenjualanApp','base_url'=>config('services.adhijasa_integration.partner_url'),'status'=>'active']
         );
+        if (! $partner->base_url) $partner->update(['base_url'=>config('services.adhijasa_integration.partner_url')]);
         $idempotencyKey=(string)($request->header('Idempotency-Key') ?: $data['external_request_id']);
         $existing=IntegrationRequest::where('idempotency_key',$idempotencyKey)->first();
         if($existing){
@@ -100,7 +101,7 @@ class IntegrationApiController extends Controller
                 'external_request_id'=>$data['external_request_id'],
                 'destination_division_code'=>$data['destination_division_code'],
                 'source_system'=>'PenjualanApp','destination_system'=>'AdhijasaRental',
-                'status'=>'pending','notes'=>'Transfer masuk dari PenjualanApp '.$data['external_request_id'].'. '.($data['notes']??''),
+                'status'=>'shipped','shipped_at'=>now(),'notes'=>'Transfer masuk dari PenjualanApp '.$data['external_request_id'].'. '.($data['notes']??''),
                 'requested_by'=>null,
             ]);
 
