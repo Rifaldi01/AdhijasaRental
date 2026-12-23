@@ -25,7 +25,18 @@ Route::middleware(['auth', 'verified', 'role:superAdmin|admin|manager|gudang'])
     ->group(function () {
         Route::get('/dashboard', DashboardController::class)->name('dashboard');
         Route::resource('customers', CustomerController::class);
-        Route::resource('rentals', RentalController::class);\n        Route::resource('accessories', RentalAccessoryController::class)->except(['show']);\n        Route::patch('/accessories/{accessory}/stock', [RentalAccessoryController::class, 'adjustStock'])->name('accessories.stock');\n        Route::resource('items', RentalItemController::class)->except(['show']);\n        Route::get('/categories', [RentalCategoryController::class, 'index'])->name('categories.index');\n        Route::post('/categories', [RentalCategoryController::class, 'store'])->name('categories.store');\n        Route::put('/categories/{category}', [RentalCategoryController::class, 'update'])->name('categories.update');\n        Route::delete('/categories/{category}', [RentalCategoryController::class, 'destroy'])->name('categories.destroy');\n        Route::get('/divisions', [RentalDivisionController::class, 'index'])->name('divisions.index');\n        Route::post('/divisions', [RentalDivisionController::class, 'store'])->name('divisions.store');\n        Route::put('/divisions/{division}', [RentalDivisionController::class, 'update'])->name('divisions.update');\n        Route::delete('/divisions/{division}', [RentalDivisionController::class, 'destroy'])->name('divisions.destroy');
+        Route::resource('rentals', RentalController::class);
+        Route::resource('accessories', RentalAccessoryController::class)->except(['show']);
+        Route::patch('/accessories/{accessory}/stock', [RentalAccessoryController::class, 'adjustStock'])->name('accessories.stock');
+        Route::resource('items', RentalItemController::class)->except(['show']);
+        Route::get('/categories', [RentalCategoryController::class, 'index'])->name('categories.index');
+        Route::post('/categories', [RentalCategoryController::class, 'store'])->name('categories.store');
+        Route::put('/categories/{category}', [RentalCategoryController::class, 'update'])->name('categories.update');
+        Route::delete('/categories/{category}', [RentalCategoryController::class, 'destroy'])->name('categories.destroy');
+        Route::get('/divisions', [RentalDivisionController::class, 'index'])->name('divisions.index');
+        Route::post('/divisions', [RentalDivisionController::class, 'store'])->name('divisions.store');
+        Route::put('/divisions/{division}', [RentalDivisionController::class, 'update'])->name('divisions.update');
+        Route::delete('/divisions/{division}', [RentalDivisionController::class, 'destroy'])->name('divisions.destroy');
         Route::patch('/rentals/{rental}/approve', [RentalController::class, 'approve'])->name('rentals.approve');
         Route::patch('/rentals/{rental}/return', [RentalController::class, 'returnRental'])->name('rentals.return');
         Route::delete('/customers/{customer}/images', [CustomerController::class, 'deleteImage'])->name('customers.images.destroy');
