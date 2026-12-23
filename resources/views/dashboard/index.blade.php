@@ -19,6 +19,7 @@
 <section class="attention-grid">
     <article class="attention-card"><div class="attention-icon warning"><i class="bi bi-exclamation-triangle"></i></div><div><span>Perlu perhatian</span><strong>{{ number_format($stats['low_stock']) }} accessories</strong><small>Stok berada di bawah batas minimum</small></div><span class="attention-arrow"><i class="bi bi-arrow-up-right"></i></span></article>
     <article class="attention-card"><div class="attention-icon info"><i class="bi bi-arrow-left-right"></i></div><div><span>Transfer menunggu</span><strong>{{ number_format($stats['pending_transfers']) }} permintaan</strong><small>Menunggu proses persetujuan</small></div><span class="attention-arrow"><i class="bi bi-arrow-up-right"></i></span></article>
+    <article class="attention-card"><div class="attention-icon info"><i class="bi bi-building-check"></i></div><div><span>Pinjaman divisi menunggu</span><strong>{{ number_format($stats['pending_division_loans']) }} permintaan</strong><small>Menunggu persetujuan peminjaman aset</small></div><span class="attention-arrow"><i class="bi bi-arrow-up-right"></i></span></article>
 </section>
 <section class="content-panel">
     <div class="panel-heading"><div><h2>Aktivitas transfer terbaru</h2><p>Ringkasan perpindahan stok antar divisi.</p></div><span class="panel-tag"><i class="bi bi-clock-history"></i> Terbaru</span></div>
