@@ -13,7 +13,7 @@
         <div><div class="text-muted small">Customer</div><strong>{{ $rental->customer?->name ?? '—' }}</strong><div class="text-muted small">{{ $rental->customer?->phone }}</div></div>
         <div><div class="text-muted small">Divisi</div><strong>{{ $rental->division?->name ?? '—' }}</strong></div>
         <div><div class="text-muted small">Periode</div><strong>{{ $rental->date_start?->format('d M Y') }} – {{ $rental->date_end?->format('d M Y') }}</strong></div>
-        <div><div class="text-muted small">Status</div><span class="status-pill status-{{ [0=>'pending',1=>'approved',2=>'rejected',3=>'received'][$rental->status] ?? 'pending' }}">{{ [0=>'Menunggu',1=>'Aktif',2=>'Terlambat',3=>'Selesai'][$rental->status] ?? '—' }}</span></div>
+        <div><div class="text-muted small">Status</div><span class="status-pill status-{{ [0=>'pending',1=>'approved',2=>'overdue',3=>'received'][$rental->status] ?? 'pending' }}">{{ [0=>'Menunggu',1=>'Aktif',2=>'Terlambat',3=>'Selesai'][$rental->status] ?? '—' }}</span></div>
         <div><div class="text-muted small">Total invoice</div><strong>Rp {{ number_format((float) $rental->total_invoice, 0, ',', '.') }}</strong></div>
     </div>
     <h2 class="h6 fw-bold">Item yang dirental</h2>
