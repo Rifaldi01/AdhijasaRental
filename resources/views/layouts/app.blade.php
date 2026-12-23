@@ -16,7 +16,8 @@
 <body class="app-body">
 <div class="app-shell {{ auth()->check() ? '' : 'guest-shell' }}">
     @auth
-    <aside class="sidebar" id="appSidebar">
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <aside class="sidebar" id="appSidebar" aria-label="Navigasi utama">
         <a href="{{ route('dashboard') }}" class="brand"><span class="brand-logo-wrap"><img src="{{ asset('logo/logo-adhijasa.png') }}" alt="Logo Adhijasa" class="brand-logo"></span><span class="brand-copy"><strong>ADHIJASA</strong><small>RENTAL MANAGEMENT</small></span></a>
         <div class="sidebar-label">WORKSPACE</div>
         <nav class="sidebar-nav">
@@ -41,13 +42,11 @@
             <a href="{{ route('rental-divisi.index') }}" class="sidebar-link {{ request()->routeIs('rental-divisi.*') ? 'active' : '' }}"><i class="bi bi-building-check"></i><span>Peminjaman Divisi</span></a>
             <a href="{{ route('divisions.index') }}" class="sidebar-link {{ request()->routeIs('divisions.*') ? 'active' : '' }}"><i class="bi bi-building"></i><span>Divisi</span></a>
             <a href="{{ route('categories.index') }}" class="sidebar-link {{ request()->routeIs('categories.*') ? 'active' : '' }}"><i class="bi bi-tags"></i><span>Kategori</span></a>
-            <a href="#" class="sidebar-link is-disabled" aria-disabled="true"><i class="bi bi-boxes"></i><span>Data Accessories</span><em>Segera</em></a>
-            <a href="#" class="sidebar-link is-disabled" aria-disabled="true"><i class="bi bi-upc-scan"></i><span>Data Item</span><em>Segera</em></a>
-            <a href="#" class="sidebar-link is-disabled" aria-disabled="true"><i class="bi bi-arrow-left-right"></i><span>Transfer Stok</span><em>Segera</em></a>
-            <a href="#" class="sidebar-link is-disabled" aria-disabled="true"><i class="bi bi-building"></i><span>Divisi</span><em>Segera</em></a>
             @if(auth()->user()->hasAnyRole(['superAdmin', 'manager']))
                 <div class="sidebar-label sidebar-label-spaced">MANAJEMEN</div>
-                <a href="#" class="sidebar-link is-disabled" aria-disabled="true"><i class="bi bi-people"></i><span>Pengguna</span><em>Segera</em></a>
+                @if(auth()->user()->hasRole('superAdmin'))
+                <a href="{{ route('users.index') }}" class="sidebar-link {{ request()->routeIs('users.*') ? 'active' : '' }}"><i class="bi bi-person-gear"></i><span>Manajemen Pengguna</span></a>
+                @endif
                 <a href="#" class="sidebar-link is-disabled" aria-disabled="true"><i class="bi bi-plug"></i><span>Integrasi Sistem</span><em>Segera</em></a>
             @endif
         </nav>
@@ -60,7 +59,7 @@
     <main class="main-area {{ auth()->check() ? '' : 'guest-main' }}">
         @auth
         <header class="topbar">
-            <button class="mobile-menu" id="sidebarToggle" type="button" aria-label="Buka menu"><i class="bi bi-list"></i></button>
+            <button class="mobile-menu" id="sidebarToggle" type="button" aria-label="Buka menu" aria-controls="appSidebar" aria-expanded="false"><i class="bi bi-list"></i></button>
             <div class="breadcrumb-line"><span>Workspace</span><i class="bi bi-chevron-right"></i><strong>@yield('breadcrumb', 'Dashboard')</strong></div>
             <div class="topbar-right"><a href="{{ route('notifications.index') }}" class="topbar-date position-relative text-decoration-none" title="Notifikasi"><i class="bi bi-bell"></i> Notifikasi @if(auth()->user()->unreadNotifications()->count())<span class="badge text-bg-danger">{{ auth()->user()->unreadNotifications()->count() }}</span>@endif</a><span class="system-status"><span></span> Sistem aktif</span><div class="topbar-date"><i class="bi bi-calendar3"></i> {{ now()->translatedFormat('d F Y') }}</div></div>
         </header>
