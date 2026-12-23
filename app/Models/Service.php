@@ -19,5 +19,6 @@ class Service extends Model
             'date_service'=>'date','date_finish'=>'date','invoice_date'=>'date',
         ];
     }
+    public function debtPayments() { return $this->hasMany(DebtService::class, 'service_id'); }
     public function customer() { return $this->belongsTo(Customer::class)->withTrashed(); }
 }
