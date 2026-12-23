@@ -147,8 +147,8 @@ class RentalDivisiController extends Controller
             $loan=RentalDivisi::whereKey($rentalDivisi->id)->lockForUpdate()->firstOrFail();
             foreach($loan->item_id??[] as $itemId){
                 $item=RentalItem::whereKey($itemId)->lockForUpdate()->firstOrFail();
-                if((int)$item->division_id!==(int)$loan->divisi_id) throw ValidationException::withMessages(['items'=>'Lokasi item '.$item->serial_number.' tidak sesuai divisi peminjam.']);
-                $item->update(['division_id'=>$loan->source_division_id,'status'=>'available']);
+                if((int)$item->division_id!==(int)$loan->divisi_id || !in_array($item->status,['available','maintenance'],true)) throw ValidationException::withMessages(['items'=>'Item '.$item->serial_number.' belum siap dikembalikan atau lokasinya tidak sesuai.']);
+                $item->update(['division_id'=>$loan->source_division_id,'status'=>$item->condition==='good'?'available':'maintenance']);
             }
             foreach($loan->details as $detail){
                 $destination=RentalAccessoryStock::where('accessory_id',$detail->accessories_id)->where('division_id',$loan->divisi_id)->lockForUpdate()->firstOrFail();
