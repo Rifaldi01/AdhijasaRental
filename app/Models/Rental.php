@@ -39,6 +39,11 @@ class Rental extends Model
         return $this->belongsTo(Customer::class)->withTrashed();
     }
 
+    public function division()
+    {
+        return $this->belongsTo(RentalDivision::class, 'division_id');
+    }
+
     public function accessories()
     {
         return $this->belongsToMany(RentalAccessory::class, 'rental_accessories_rentals', 'rental_id', 'accessory_id')
