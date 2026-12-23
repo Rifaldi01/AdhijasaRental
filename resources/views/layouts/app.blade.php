@@ -37,6 +37,7 @@
                     </div>
                 </details>
 
+                @if(auth()->user()->hasAnyRole(['superAdmin', 'manager', 'admin']))
                 <details class="sidebar-group" {{ request()->routeIs('maintenances.*', 'maintenance-accessories.*', 'services.*') ? 'open' : '' }}>
                     <summary class="sidebar-group-toggle"><i class="bi bi-tools"></i><span>Maintenance & Service</span><i class="bi bi-chevron-down sidebar-chevron"></i></summary>
                     <div class="sidebar-submenu">
@@ -45,6 +46,7 @@
                         <a href="{{ route('services.index') }}" class="sidebar-link {{ request()->routeIs('services.*') ? 'active' : '' }}"><i class="bi bi-gear-wide-connected"></i><span>Data Service</span></a>
                     </div>
                 </details>
+                @endif
             @endif
 
             <details class="sidebar-group" {{ request()->routeIs('accessories.*', 'stock-movements.*', 'items.*', 'transfers.*', 'rental-divisi.*', 'divisions.*', 'categories.*') ? 'open' : '' }}>
