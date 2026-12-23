@@ -46,7 +46,7 @@ class UserController extends Controller
             'password' => ['required', 'confirmed', Password::min(8)],
         ]);
 
-        DB::transaction(function () use ($validated) {
+        $user = DB::transaction(function () use ($validated) {
             $user = User::create([
                 'name' => $validated['name'],
                 'email' => $validated['email'],
@@ -54,9 +54,13 @@ class UserController extends Controller
             ]);
 
             $user->assignRole($validated['role']);
+
+            return $user;
         });
 
-        return redirect()->route('superadmin.users.index')->with('status', 'Akun pengguna berhasil dibuat. Pengguna perlu memverifikasi email sebelum masuk.');
+        $user->sendEmailVerificationNotification();
+
+        return redirect()->route('superadmin.users.index')->with('status', 'Akun pengguna berhasil dibuat. Tautan verifikasi telah dikirim ke email pengguna.');
     }
 
     public function edit(User $user): View
