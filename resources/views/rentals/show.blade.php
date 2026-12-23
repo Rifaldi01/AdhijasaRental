@@ -9,6 +9,16 @@
     <a href="{{ route('rentals.index') }}" class="btn btn-light">Kembali</a>
 </section>
 <section class="content-panel p-4">
+    @if($errors->any())
+        <div class="alert alert-danger" role="alert">
+            <strong>Persetujuan rental belum berhasil diproses.</strong>
+            <ul class="mb-0 mt-2">
+                @foreach($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
     <div class="d-flex flex-wrap justify-content-between gap-3 mb-4">
         <div><div class="text-muted small">Customer</div><strong>{{ $rental->customer?->name ?? '—' }}</strong><div class="text-muted small">{{ $rental->customer?->phone }}</div></div>
         <div><div class="text-muted small">Divisi</div><strong>{{ $rental->division?->name ?? '—' }}</strong></div>
@@ -25,12 +35,15 @@
         @forelse($rental->accessories as $accessory)<tr><td>{{ $accessory->name }}</td><td>{{ $accessory->pivot->quantity }} {{ $accessory->unit }}</td></tr>@empty<tr><td colspan="2">Tidak ada accessories.</td></tr>@endforelse
     </tbody></table></div>
     @if($rental->status === 0)
-        <div class="d-flex gap-2 mt-4"><a href="{{ route('rentals.edit', $rental) }}" class="btn btn-outline-secondary">Edit</a>
+        <div class="d-flex gap-2 mt-4">
             @if(auth()->user()->hasAnyRole(['superAdmin','manager','admin']))
+                <a href="{{ route('rentals.edit', $rental) }}" class="btn btn-outline-secondary">Edit</a>
+            @endif
+            @if(auth()->user()->hasAnyRole(['superAdmin','manager','admin','gudang']))
                 <form method="POST" action="{{ route('rentals.approve', $rental) }}" onsubmit="return confirm('Setujui rental dan keluarkan stok?')">@csrf @method('PATCH')<button class="btn btn-primary">Setujui Rental</button></form>
             @endif
         </div>
-    @elseif(in_array($rental->status, [1,2]) && auth()->user()->hasAnyRole(['superAdmin','manager','admin']))
+    @elseif(in_array($rental->status, [1,2]) && auth()->user()->hasAnyRole(['superAdmin','manager','admin','gudang']))
         <form method="POST" action="{{ route('rentals.return', $rental) }}" onsubmit="return confirm('Konfirmasi seluruh item dan accessories telah kembali?')" class="mt-4">@csrf @method('PATCH')<button class="btn btn-primary">Proses Pengembalian</button></form>
     @endif
 </section>

@@ -6,7 +6,9 @@
 @section('content')
 <section class="welcome-row">
     <div><div class="eyebrow"><span></span> OPERASIONAL</div><h1>Data Rental</h1><p>Kelola permintaan, persetujuan, dan pengembalian barang rental.</p></div>
-    <a href="{{ route('rentals.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i> Buat Rental</a>
+    @if(auth()->user()->hasAnyRole(['superAdmin', 'manager', 'admin']))
+        <a href="{{ route('rentals.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i> Buat Rental</a>
+    @endif
 </section>
 <section class="content-panel">
     <div class="panel-heading"><div><h2>Daftar transaksi rental</h2><p>{{ $rentals->total() }} transaksi tercatat</p></div>
@@ -19,10 +21,10 @@
                 <td><strong>{{ $rental->no_inv }}</strong></td><td>{{ $rental->customer?->name ?? '—' }}</td>
                 <td>{{ $rental->date_start?->format('d/m/Y') ?? '—' }} – {{ $rental->date_end?->format('d/m/Y') ?? '—' }}</td>
                 <td>Rp {{ number_format((float) $rental->total_invoice, 0, ',', '.') }}</td>
-                <td><span class="status-pill status-{{ [0=>'pending',1=>'approved',2=>'rejected',3=>'received'][$rental->status] ?? 'pending' }}">{{ [0=>'Menunggu',1=>'Aktif',2=>'Terlambat',3=>'Selesai'][$rental->status] ?? '—' }}</span></td>
+                <td><span class="status-pill status-{{ [0=>'pending',1=>'approved',2=>'overdue',3=>'received'][$rental->status] ?? 'pending' }}">{{ [0=>'Menunggu',1=>'Aktif',2=>'Terlambat',3=>'Selesai'][$rental->status] ?? '—' }}</span></td>
                 <td class="text-end text-nowrap">
                     <a href="{{ route('rentals.show', $rental) }}" class="btn btn-sm btn-light"><i class="bi bi-eye"></i></a>
-                    @if($rental->status === 0)
+                    @if($rental->status === 0 && auth()->user()->hasAnyRole(['superAdmin', 'manager', 'admin']))
                         <a href="{{ route('rentals.edit', $rental) }}" class="btn btn-sm btn-light"><i class="bi bi-pencil"></i></a>
                         <form class="d-inline" method="POST" action="{{ route('rentals.destroy', $rental) }}" onsubmit="return confirm('Arsipkan permintaan rental?')">@csrf @method('DELETE')<button class="btn btn-sm btn-light text-danger"><i class="bi bi-archive"></i></button></form>
                     @endif
