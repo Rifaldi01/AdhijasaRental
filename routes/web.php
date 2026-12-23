@@ -50,8 +50,8 @@ Route::middleware(['auth', 'verified', 'role:superAdmin|admin|manager|gudang'])
         Route::get('/services', [ServiceController::class, 'index'])->middleware('role:superAdmin|manager|admin')->name('services.index');
         Route::get('/services/create', [ServiceController::class, 'create'])->middleware('role:superAdmin|manager|admin')->name('services.create');
         Route::get('/services/{service}', [ServiceController::class, 'show'])->middleware('role:superAdmin|manager|admin')->name('services.show');
-        Route::post('/services/{service}/payments', [DebtServiceController::class, 'store'])->name('services.payments.store');
-        Route::delete('/services/{service}/payments/{payment}', [DebtServiceController::class, 'destroy'])->name('services.payments.destroy');
+        Route::post('/services/{service}/payments', [DebtServiceController::class, 'store'])->middleware('role:superAdmin|manager|admin')->name('services.payments.store');
+        Route::delete('/services/{service}/payments/{payment}', [DebtServiceController::class, 'destroy'])->middleware('role:superAdmin|manager|admin')->name('services.payments.destroy');
         Route::post('/services', [ServiceController::class, 'store'])->middleware('role:superAdmin|manager|admin')->name('services.store');
         Route::patch('/services/{service}/status', [ServiceController::class, 'updateStatus'])->middleware('role:superAdmin|manager|admin')->name('services.status');
         Route::get('/banks', [BankController::class, 'index'])->middleware('role:superAdmin|manager|admin')->name('banks.index');
