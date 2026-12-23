@@ -10,7 +10,7 @@ class Rental extends Model
     use SoftDeletes;
 
     protected $fillable = [
-        'customer_id', 'item_id', 'accessories_id', 'tgl_inv', 'total_invoice',
+        'customer_id', 'division_id', 'item_id', 'accessories_id', 'tgl_inv', 'total_invoice',
         'no_inv', 'name_company', 'addres_company', 'phone_company', 'no_po',
         'nominal_in', 'nominal_out', 'diskon', 'fee', 'biaya_ganti', 'ongkir',
         'date_pays', 'date_start', 'date_end', 'image', 'status',
