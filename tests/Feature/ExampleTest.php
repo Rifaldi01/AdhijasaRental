@@ -1,7 +1,11 @@
 <?php
 
-test('the application returns a successful response', function () {
-    $response = $this->get('/');
+test('guest users are redirected to login', function () {
+    $this->get('/')->assertRedirect(route('login'));
+});
 
-    $response->assertStatus(200);
+test('integration api rejects requests without a bearer token', function () {
+    config(['services.adhijasa_integration.token' => 'test-integration-secret']);
+
+    $this->getJson('/api/integration/v1/catalog')->assertUnauthorized();
 });

@@ -9,6 +9,7 @@ class RentalTransfer extends Model
 {
     protected $fillable = [
         'uuid', 'transfer_number', 'source_division_id', 'destination_division_id',
+        'source_division_code', 'destination_division_code', 'source_system', 'destination_system', 'external_request_id',
         'status', 'notes', 'requested_by', 'approved_by', 'shipped_by', 'received_by',
         'approved_at', 'shipped_at', 'received_at',
     ];

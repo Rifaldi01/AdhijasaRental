@@ -22,10 +22,26 @@
         <nav class="sidebar-nav">
             <a href="{{ route('dashboard') }}" class="sidebar-link {{ request()->routeIs('dashboard') ? 'active' : '' }}"><i class="bi bi-grid-1x2"></i><span>Dashboard</span></a>
             <div class="sidebar-label sidebar-label-spaced">OPERASIONAL</div>
-            <a href="#" class="sidebar-link is-disabled" aria-disabled="true"><i class="bi bi-boxes"></i><span>Data Accessories</span><em>Segera</em></a>
-            @if(auth()->user()->hasAnyRole(['superAdmin', 'admin', 'manager']))
-                <a href="{{ route('customers.index') }}" class="sidebar-link {{ request()->routeIs('customers.*') ? 'active' : '' }}"><i class="bi bi-people"></i><span>Data Customer</span></a>
+            @if(auth()->user()->hasAnyRole(['superAdmin', 'manager', 'admin']))
+            <a href="{{ route('customers.index') }}" class="sidebar-link {{ request()->routeIs('customers.*') ? 'active' : '' }}"><i class="bi bi-people"></i><span>Data Customer</span></a>
+            <a href="{{ route('rentals.index') }}" class="sidebar-link {{ request()->routeIs('rentals.*') ? 'active' : '' }}"><i class="bi bi-clipboard2-check"></i><span>Data Rental</span></a>
+            <a href="{{ route('problems.index') }}" class="sidebar-link {{ request()->routeIs('problems.*') ? 'active' : '' }}"><i class="bi bi-exclamation-diamond"></i><span>Kendala Rental</span></a>
+            <a href="{{ route('maintenances.index') }}" class="sidebar-link {{ request()->routeIs('maintenances.*') ? 'active' : '' }}"><i class="bi bi-tools"></i><span>Maintenance Item</span></a>
+            <a href="{{ route('maintenance-accessories.index') }}" class="sidebar-link {{ request()->routeIs('maintenance-accessories.*') ? 'active' : '' }}"><i class="bi bi-wrench-adjustable"></i><span>Maintenance Accessories</span></a>
+            @if(auth()->user()->hasAnyRole(['superAdmin','manager','admin']))
+            <a href="{{ route('services.index') }}" class="sidebar-link {{ request()->routeIs('services.*') ? 'active' : '' }}"><i class="bi bi-gear-wide-connected"></i><span>Data Service</span></a>
+            <a href="{{ route('banks.index') }}" class="sidebar-link {{ request()->routeIs('banks.*') ? 'active' : '' }}"><i class="bi bi-bank"></i><span>Data Bank</span></a>
+            <a href="{{ route('reports.index') }}" class="sidebar-link {{ request()->routeIs('reports.*') ? 'active' : '' }}"><i class="bi bi-bar-chart"></i><span>Laporan</span></a>
             @endif
+            @endif
+            <a href="{{ route('accessories.index') }}" class="sidebar-link {{ request()->routeIs('accessories.*') ? 'active' : '' }}"><i class="bi bi-boxes"></i><span>Data Accessories</span></a>
+            <a href="{{ route('stock-movements.index') }}" class="sidebar-link {{ request()->routeIs('stock-movements.*') ? 'active' : '' }}"><i class="bi bi-clock-history"></i><span>Riwayat Stok</span></a>
+            <a href="{{ route('items.index') }}" class="sidebar-link {{ request()->routeIs('items.*') ? 'active' : '' }}"><i class="bi bi-upc-scan"></i><span>Data Item</span></a>
+            <a href="{{ route('transfers.index') }}" class="sidebar-link {{ request()->routeIs('transfers.*') ? 'active' : '' }}"><i class="bi bi-arrow-left-right"></i><span>Transfer Stok</span></a>
+            <a href="{{ route('rental-divisi.index') }}" class="sidebar-link {{ request()->routeIs('rental-divisi.*') ? 'active' : '' }}"><i class="bi bi-building-check"></i><span>Peminjaman Divisi</span></a>
+            <a href="{{ route('divisions.index') }}" class="sidebar-link {{ request()->routeIs('divisions.*') ? 'active' : '' }}"><i class="bi bi-building"></i><span>Divisi</span></a>
+            <a href="{{ route('categories.index') }}" class="sidebar-link {{ request()->routeIs('categories.*') ? 'active' : '' }}"><i class="bi bi-tags"></i><span>Kategori</span></a>
+            <a href="#" class="sidebar-link is-disabled" aria-disabled="true"><i class="bi bi-boxes"></i><span>Data Accessories</span><em>Segera</em></a>
             <a href="#" class="sidebar-link is-disabled" aria-disabled="true"><i class="bi bi-upc-scan"></i><span>Data Item</span><em>Segera</em></a>
             <a href="#" class="sidebar-link is-disabled" aria-disabled="true"><i class="bi bi-arrow-left-right"></i><span>Transfer Stok</span><em>Segera</em></a>
             <a href="#" class="sidebar-link is-disabled" aria-disabled="true"><i class="bi bi-building"></i><span>Divisi</span><em>Segera</em></a>
@@ -46,7 +62,7 @@
         <header class="topbar">
             <button class="mobile-menu" id="sidebarToggle" type="button" aria-label="Buka menu"><i class="bi bi-list"></i></button>
             <div class="breadcrumb-line"><span>Workspace</span><i class="bi bi-chevron-right"></i><strong>@yield('breadcrumb', 'Dashboard')</strong></div>
-            <div class="topbar-right"><span class="system-status"><span></span> Sistem aktif</span><div class="topbar-date"><i class="bi bi-calendar3"></i> {{ now()->translatedFormat('d F Y') }}</div></div>
+            <div class="topbar-right"><a href="{{ route('notifications.index') }}" class="topbar-date position-relative text-decoration-none" title="Notifikasi"><i class="bi bi-bell"></i> Notifikasi @if(auth()->user()->unreadNotifications()->count())<span class="badge text-bg-danger">{{ auth()->user()->unreadNotifications()->count() }}</span>@endif</a><span class="system-status"><span></span> Sistem aktif</span><div class="topbar-date"><i class="bi bi-calendar3"></i> {{ now()->translatedFormat('d F Y') }}</div></div>
         </header>
         @endauth
         <div class="page-content {{ auth()->check() ? '' : 'guest-content' }}">

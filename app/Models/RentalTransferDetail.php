@@ -8,7 +8,7 @@ class RentalTransferDetail extends Model
 {
     protected $fillable = [
         'transfer_id', 'item_type', 'item_id', 'item_code', 'item_name',
-        'serial_number', 'requested_quantity', 'approved_quantity',
+        'serial_number', 'unit', 'category_name', 'condition', 'requested_quantity', 'approved_quantity',
         'shipped_quantity', 'received_quantity', 'notes',
     ];
 

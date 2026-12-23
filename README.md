@@ -98,4 +98,50 @@ php artisan serve
 
 ## Status implementasi
 
-Fondasi schema, model Eloquent, dashboard, dan visual system sudah disiapkan. Modul CRUD, proses approval/pengiriman/penerimaan transfer, API partner, autentikasi token, dan worker outbox merupakan tahap implementasi berikutnya.
+Modul Customer, Rental, Accessories, Item berserial, Kategori, Divisi, Transfer antar divisi, Pembayaran/utang rental, Kendala, Maintenance item/accessories, Service, Bank, riwayat pergerakan stok, notifikasi, serta penandaan rental terlambat telah ditambahkan pada branch pengembangan. Integrasi API dua arah dengan PenjualanApp menggunakan bearer token dan retryable outbox juga telah disiapkan. Pengujian runtime Laravel dan validasi migrasi terhadap database lokal masih wajib dilakukan sebelum branch digabungkan ke main.
+
+
+## Integrasi dua arah dengan PenjualanApp
+
+Tambahkan konfigurasi berikut pada `.env` AdhijasaRental:
+
+```dotenv
+ADHIJASA_INTEGRATION_TOKEN=<token-rahasia-yang-sama-di-kedua-aplikasi>
+PENJUALAN_APP_API_URL=https://alamat-penjualan-app
+```
+
+Gunakan URL root aplikasi, tanpa suffix `/api`. Kode divisi tujuan harus sesuai dengan kode divisi di aplikasi penerima.
+
+API:
+- `GET /api/integration/v1/catalog`
+- `POST /api/integration/v1/transfers`
+- `GET /api/integration/v1/transfers/{uuid}`
+- `PATCH /api/integration/v1/transfers/{uuid}/status`
+
+Semua endpoint integrasi memakai header `Authorization: Bearer <token>`. Event keluar disimpan di `integration_outbox` dan dikirim ulang otomatis jika partner belum dapat dihubungi.
+
+Jalankan scheduler Laravel agar outbox dan penandaan rental terlambat berjalan:
+
+```bash
+php artisan schedule:work
+```
+
+Pada server, daftarkan Laravel Scheduler melalui cron sesuai dokumentasi Laravel.
+
+
+## Validasi otomatis
+
+GitHub Actions menjalankan instalasi dependency, pemeriksaan route Laravel, migrasi database MySQL, pemeriksaan route Laravel, kompilasi Blade, build asset frontend, dan PHP syntax lint pada setiap push ke branch.
+
+
+Fitur tambahan pada branch ini mencakup cicilan service, laporan operasional dengan ekspor CSV, serta penyesuaian agregat stok untuk transfer lokal dan lintas sistem, serta perbaikan pemeriksaan import pada CI, notifikasi otomatis untuk rental terlambat, dan callback integrasi idempoten.
+
+
+Fitur tambahan: peminjaman internal antar divisi kini memiliki alur permintaan, persetujuan, pengiriman, dan pengembalian; item berserial serta stok accessories berpindah dengan audit movement tanpa menggandakan stok total.
+
+
+Dashboard juga menampilkan permintaan peminjaman divisi yang masih menunggu persetujuan.
+
+Surat jalan peminjaman divisi dapat dicetak dari halaman detail, dan pemohon menerima notifikasi ketika permintaan disetujui, dikirim, ditolak, atau dikembalikan.
+
+CI juga memasang ekstensi PDO SQLite untuk test suite dan PDO MySQL untuk migrasi database.

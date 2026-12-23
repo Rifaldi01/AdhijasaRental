@@ -17,6 +17,11 @@ class RentalStockMovement extends Model
         return $this->belongsTo(RentalAccessory::class, 'accessory_id');
     }
 
+    public function division()
+    {
+        return $this->belongsTo(RentalDivision::class, 'division_id');
+    }
+
     public function creator()
     {
         return $this->belongsTo(User::class, 'created_by');

@@ -1,0 +1,18 @@
+@extends('layouts.app')
+@section('title','Detail Peminjaman Divisi')
+@section('breadcrumb','Peminjaman Divisi')
+@section('content')
+<section class="welcome-row no-print"><div><div class="eyebrow"><span></span> DETAIL PEMINJAMAN</div><h1>{{ $loan->kode_pinjaman }}</h1><p>{{ $loan->sourceDivision?->name }} → {{ $loan->divisi?->name }}</p></div><div class="d-flex gap-2"><button onclick="window.print()" class="btn btn-primary"><i class="bi bi-printer me-1"></i> Cetak Surat Jalan</button><a href="{{ route('rental-divisi.index') }}" class="btn btn-light">Kembali</a></div></section>
+<section class="content-panel p-4" id="print-area"><div class="d-none d-print-block text-center mb-4"><h2>SURAT JALAN PEMINJAMAN DIVISI</h2><h3>{{ $loan->kode_pinjaman }}</h3><p>{{ $loan->sourceDivision?->name }} → {{ $loan->divisi?->name }}</p><p>Tanggal: {{ $loan->dispatched_at?->format('d/m/Y') ?? $loan->created_at->format('d/m/Y') }}</p></div><div class="d-flex justify-content-between align-items-center mb-3 no-print"><div><span class="status-pill status-{{ $loan->status==='returned'?'received':($loan->status==='rejected'?'cancelled':'pending') }}">{{ ucfirst($loan->status) }}</span><p class="text-muted small mt-2 mb-0">{{ $loan->description }}</p></div><div class="d-flex gap-2">
+@if($loan->status==='pending')<form method="POST" action="{{ route('rental-divisi.approve',$loan) }}">@csrf @method('PATCH')<button class="btn btn-success">Setujui</button></form><form method="POST" action="{{ route('rental-divisi.reject',$loan) }}">@csrf @method('PATCH')<button class="btn btn-outline-danger">Tolak</button></form>@endif
+@if($loan->status==='approved')<form method="POST" action="{{ route('rental-divisi.dispatch',$loan) }}">@csrf @method('PATCH')<button class="btn btn-primary">Kirim Aset</button></form>@endif
+@if($loan->status==='active')<form method="POST" action="{{ route('rental-divisi.return',$loan) }}" onsubmit="return confirm('Proses pengembalian seluruh aset?')">@csrf @method('PATCH')<button class="btn btn-primary">Terima Pengembalian</button></form>@endif
+</div></div>
+<h2 class="h6 fw-bold">Item</h2><div class="table-responsive mb-4"><table class="table activity-table"><thead><tr><th>Nama</th><th>Nomor Seri</th><th>Kondisi</th><th>Status</th></tr></thead><tbody>@forelse($items as $item)<tr><td>{{ $item->name }}</td><td>{{ $item->serial_number }}</td><td>{{ $item->condition }}</td><td>{{ $item->status }}</td></tr>@empty<tr><td colspan="4">Tidak ada item.</td></tr>@endforelse</tbody></table></div>
+<h2 class="h6 fw-bold">Accessories</h2><div class="table-responsive"><table class="table activity-table"><thead><tr><th>Accessories</th><th>Kode</th><th>Qty</th><th>Qty kembali</th><th>Status</th></tr></thead><tbody>@forelse($loan->details as $detail)<tr><td>{{ $detail->accessory?->name }}</td><td>{{ $detail->accessory?->code }}</td><td>{{ $detail->qty }}</td><td>{{ $detail->returned_qty }}</td><td>{{ ucfirst($detail->status) }}</td></tr>@empty<tr><td colspan="5">Tidak ada accessories.</td></tr>@endforelse</tbody></table></div>
+<div class="d-none d-print-flex justify-content-between mt-5 pt-5"><div class="text-center" style="width:40%">Diserahkan oleh,<br><br><br>(__________________)</div><div class="text-center" style="width:40%">Diterima oleh,<br><br><br>(__________________)</div></div></section>
+@endsection
+
+@push('head')
+<style>@media print { .no-print, .sidebar, .topbar, .app-sidebar, .app-header { display:none !important; } body { background:#fff !important; } #print-area { border:0 !important; box-shadow:none !important; padding:0 !important; } }</style>
+@endpush
