@@ -55,7 +55,6 @@ class RentalController extends Controller
             $rental = Rental::create([
                 'customer_id' => $data['customer_id'],
                 'division_id' => $data['division_id'],
-                'division_id' => $data['division_id'],
                 'item_id' => array_values(array_unique($data['item_id'])),
                 'tgl_inv' => $data['tgl_inv'] ?? now()->toDateString(),
                 'total_invoice' => (string) ($data['total_invoice'] ?? 0),
@@ -112,6 +111,7 @@ class RentalController extends Controller
         DB::transaction(function () use ($data, $rental) {
             $rental->update([
                 'customer_id' => $data['customer_id'],
+                'division_id' => $data['division_id'],
                 'item_id' => array_values(array_unique($data['item_id'])),
                 'tgl_inv' => $data['tgl_inv'] ?? $rental->tgl_inv,
                 'total_invoice' => (string) ($data['total_invoice'] ?? 0),
