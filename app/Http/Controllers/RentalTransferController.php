@@ -42,8 +42,10 @@ class RentalTransferController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $data = $request->validate([
-            'source_division_id' => ['required', 'exists:rental_divisions,id', 'different:destination_division_id'],
-            'destination_division_id' => ['required', 'exists:rental_divisions,id'],
+            'source_division_id' => ['required', 'exists:rental_divisions,id'],
+            'destination_system' => ['required', 'in:AdhijasaRental,PenjualanApp'],
+            'destination_division_id' => ['nullable', 'required_if:destination_system,AdhijasaRental', 'exists:rental_divisions,id', 'different:source_division_id'],
+            'destination_division_code' => ['nullable', 'required_if:destination_system,PenjualanApp', 'string', 'max:40'],
             'items' => ['nullable', 'array'],
             'items.*' => ['required', 'distinct', 'exists:rental_items,id'],
             'accessories' => ['nullable', 'array'],
@@ -63,7 +65,11 @@ class RentalTransferController extends Controller
                 'destination_division_code' => RentalDivision::find($data['destination_division_id'])->code,
                 'source_system' => 'AdhijasaRental',
                 'destination_system' => 'AdhijasaRental',
-                'destination_division_id' => $data['destination_division_id'],
+                'destination_division_id' => $data['destination_system'] === 'AdhijasaRental' ? $data['destination_division_id'] : null,
+                'source_division_code' => RentalDivision::findOrFail($data['source_division_id'])->code,
+                'destination_division_code' => $data['destination_system'] === 'AdhijasaRental' ? RentalDivision::findOrFail($data['destination_division_id'])->code : $data['destination_division_code'],
+                'source_system' => 'AdhijasaRental',
+                'destination_system' => $data['destination_system'],
                 'status' => 'pending',
                 'notes' => $data['notes'] ?? null,
                 'requested_by' => auth()->id(),
@@ -75,6 +81,7 @@ class RentalTransferController extends Controller
                     'item_type' => 'item', 'item_id' => $item->id,
                     'item_code' => $item->asset_code, 'item_name' => $item->name,
                     'serial_number' => $item->serial_number,
+                    'category_name' => $item->category?->name, 'condition' => $item->condition,
                     'requested_quantity' => 1,
                 ]);
             }
@@ -86,7 +93,7 @@ class RentalTransferController extends Controller
                 $transfer->details()->create([
                     'item_type' => 'accessory', 'item_id' => $accessory->id,
                     'item_code' => $accessory->code, 'item_name' => $accessory->name,
-                    'requested_quantity' => $quantity,
+                    'unit' => $accessory->unit, 'requested_quantity' => $quantity,
                 ]);
             }
         });
@@ -117,7 +124,7 @@ class RentalTransferController extends Controller
 
         DB::transaction(function () use ($transfer) {
             $lockedTransfer = RentalTransfer::whereKey($transfer->id)->lockForUpdate()->firstOrFail();
-            if ($lockedTransfer->status !== 'approved') {
+            if ($lockedTransfer->status !== 'approved' || $lockedTransfer->source_division_id === null) {
                 throw ValidationException::withMessages(['transfer' => 'Transfer belum disetujui atau sudah diproses.']);
             }
 
