@@ -138,3 +138,6 @@ Fitur tambahan pada branch ini mencakup cicilan service, laporan operasional den
 
 
 Fitur tambahan: peminjaman internal antar divisi kini memiliki alur permintaan, persetujuan, pengiriman, dan pengembalian; item berserial serta stok accessories berpindah dengan audit movement tanpa menggandakan stok total.
+
+
+Dashboard juga menampilkan permintaan peminjaman divisi yang masih menunggu persetujuan.
