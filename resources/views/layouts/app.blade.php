@@ -31,6 +31,7 @@
             @if(auth()->user()->hasAnyRole(['superAdmin','manager','admin']))
             <a href="{{ route('services.index') }}" class="sidebar-link {{ request()->routeIs('services.*') ? 'active' : '' }}"><i class="bi bi-gear-wide-connected"></i><span>Data Service</span></a>
             <a href="{{ route('banks.index') }}" class="sidebar-link {{ request()->routeIs('banks.*') ? 'active' : '' }}"><i class="bi bi-bank"></i><span>Data Bank</span></a>
+            <a href="{{ route('reports.index') }}" class="sidebar-link {{ request()->routeIs('reports.*') ? 'active' : '' }}"><i class="bi bi-bar-chart"></i><span>Laporan</span></a>
             @endif
             @endif
             <a href="{{ route('accessories.index') }}" class="sidebar-link {{ request()->routeIs('accessories.*') ? 'active' : '' }}"><i class="bi bi-boxes"></i><span>Data Accessories</span></a>
