@@ -14,4 +14,5 @@ Route::prefix('integration/v1')
         Route::get('/catalog', [IntegrationApiController::class, 'catalog']);
         Route::post('/transfers', [IntegrationApiController::class, 'storeTransfer']);
         Route::get('/transfers/{uuid}', [IntegrationApiController::class, 'transferStatus']);
+        Route::patch('/transfers/{uuid}/status', [IntegrationApiController::class, 'updateRemoteStatus']);
     });
