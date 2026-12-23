@@ -24,8 +24,8 @@ Auth::routes([
 Route::middleware(['auth', 'verified', 'role:superAdmin|admin|manager|gudang'])
     ->group(function () {
         Route::get('/dashboard', DashboardController::class)->name('dashboard');
-        Route::resource('customers', CustomerController::class);
-        Route::resource('rentals', RentalController::class);
+        Route::resource('customers', CustomerController::class)->middleware('role:superAdmin|admin|manager');
+        Route::resource('rentals', RentalController::class)->middleware('role:superAdmin|admin|manager');
         Route::resource('accessories', RentalAccessoryController::class)->except(['show']);
         Route::patch('/accessories/{accessory}/stock', [RentalAccessoryController::class, 'adjustStock'])->name('accessories.stock');
         Route::resource('items', RentalItemController::class)->except(['show']);
@@ -37,8 +37,8 @@ Route::middleware(['auth', 'verified', 'role:superAdmin|admin|manager|gudang'])
         Route::post('/divisions', [RentalDivisionController::class, 'store'])->name('divisions.store');
         Route::put('/divisions/{division}', [RentalDivisionController::class, 'update'])->name('divisions.update');
         Route::delete('/divisions/{division}', [RentalDivisionController::class, 'destroy'])->name('divisions.destroy');
-        Route::patch('/rentals/{rental}/approve', [RentalController::class, 'approve'])->name('rentals.approve');
-        Route::patch('/rentals/{rental}/return', [RentalController::class, 'returnRental'])->name('rentals.return');
+        Route::patch('/rentals/{rental}/approve', [RentalController::class, 'approve'])->middleware('role:superAdmin|admin|manager')->name('rentals.approve');
+        Route::patch('/rentals/{rental}/return', [RentalController::class, 'returnRental'])->middleware('role:superAdmin|admin|manager|gudang')->name('rentals.return');
         Route::delete('/customers/{customer}/images', [CustomerController::class, 'deleteImage'])->name('customers.images.destroy');
         Route::redirect('/home', '/dashboard')->name('home');
     });
