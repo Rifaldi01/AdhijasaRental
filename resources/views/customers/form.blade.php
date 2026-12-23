@@ -44,20 +44,7 @@
                 <input type="file" name="image[]" class="form-control" accept="image/jpeg,image/png,image/webp" multiple>
                 @error('image')<div class="text-danger small">{{ $message }}</div>@enderror
                 @error('image.*')<div class="text-danger small">{{ $message }}</div>@enderror
-                @if($editing && count($customer->image ?? []))
-                    <div class="d-flex flex-wrap gap-3 mt-3">
-                        @foreach($customer->image as $path)
-                            <div class="border rounded p-2" style="width:150px">
-                                <a href="{{ Storage::disk('public')->url($path) }}" target="_blank" rel="noopener"><img src="{{ Storage::disk('public')->url($path) }}" alt="Foto identitas" class="img-fluid rounded" style="height:90px;width:100%;object-fit:cover"></a>
-                                <form method="POST" action="{{ route('customers.images.destroy', [$customer, 'image' => $path]) }}" onsubmit="return confirm('Hapus foto ini?')" class="mt-2">
-                                    @csrf @method('DELETE')
-                                    <input type="hidden" name="image" value="{{ $path }}">
-                                    <button type="submit" class="btn btn-sm btn-outline-danger w-100">Hapus foto</button>
-                                </form>
-                            </div>
-                        @endforeach
-                    </div>
-                @endif
+
             </div>
         </div>
         <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
