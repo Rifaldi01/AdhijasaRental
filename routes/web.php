@@ -7,6 +7,7 @@ use App\Http\Controllers\RentalAccessoryController;
 use App\Http\Controllers\RentalItemController;
 use App\Http\Controllers\RentalCategoryController;
 use App\Http\Controllers\RentalDivisionController;
+use App\Http\Controllers\RentalTransferController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
