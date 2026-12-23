@@ -7,7 +7,7 @@ Route::prefix('superadmin')->name('superadmin.')->group(function () {
     Route::redirect('/overview', '/dashboard')->name('overview');
 
     Route::resource('users', UserController::class)
-        ->except(['show'])
+        ->except(['show', 'destroy'])
         ->middleware('verified')
         ->names([
             'index' => 'users.index',
@@ -15,6 +15,5 @@ Route::prefix('superadmin')->name('superadmin.')->group(function () {
             'store' => 'users.store',
             'edit' => 'users.edit',
             'update' => 'users.update',
-            'destroy' => 'users.destroy',
         ]);
 });
