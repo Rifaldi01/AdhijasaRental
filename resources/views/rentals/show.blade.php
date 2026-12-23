@@ -9,6 +9,16 @@
     <a href="{{ route('rentals.index') }}" class="btn btn-light">Kembali</a>
 </section>
 <section class="content-panel p-4">
+    @if($errors->any())
+        <div class="alert alert-danger" role="alert">
+            <strong>Persetujuan rental belum berhasil diproses.</strong>
+            <ul class="mb-0 mt-2">
+                @foreach($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
     <div class="d-flex flex-wrap justify-content-between gap-3 mb-4">
         <div><div class="text-muted small">Customer</div><strong>{{ $rental->customer?->name ?? '—' }}</strong><div class="text-muted small">{{ $rental->customer?->phone }}</div></div>
         <div><div class="text-muted small">Divisi</div><strong>{{ $rental->division?->name ?? '—' }}</strong></div>
