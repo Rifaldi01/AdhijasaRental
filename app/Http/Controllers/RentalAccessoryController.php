@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\RentalAccessory;
 use App\Models\RentalStockMovement;
+use App\Models\RentalAccessoryStock;
+use App\Models\RentalDivision;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -19,7 +21,7 @@ class RentalAccessoryController extends Controller
 
     public function create(): View
     {
-        return view('accessories.form', ['accessory' => new RentalAccessory()]);
+        return view('accessories.form', ['accessory' => new RentalAccessory(), 'divisions' => RentalDivision::where('is_active', true)->orderBy('name')->get()]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -29,13 +31,17 @@ class RentalAccessoryController extends Controller
             'name' => ['required', 'string', 'max:160'],
             'unit' => ['required', 'string', 'max:30'],
             'stock' => ['required', 'integer', 'min:0'],
+            'division_id' => ['required', 'exists:rental_divisions,id'],
             'minimum_stock' => ['required', 'integer', 'min:0'],
             'description' => ['nullable', 'string'],
         ]);
 
         DB::transaction(function () use ($data) {
             $initial = (int) $data['stock'];
+            $divisionId = $data['division_id'];
+            unset($data['division_id']);
             $accessory = RentalAccessory::create($data);
+            RentalAccessoryStock::create(['accessory_id' => $accessory->id, 'division_id' => $divisionId, 'quantity' => $initial, 'reserved_quantity' => 0]);
             if ($initial > 0) {
                 RentalStockMovement::create([
                     'accessory_id' => $accessory->id, 'division_id' => null,
@@ -52,7 +58,7 @@ class RentalAccessoryController extends Controller
 
     public function edit(RentalAccessory $accessory): View
     {
-        return view('accessories.form', compact('accessory'));
+        return view('accessories.form', ['accessory' => $accessory, 'divisions' => RentalDivision::where('is_active', true)->orderBy('name')->get()]);
     }
 
     public function update(Request $request, RentalAccessory $accessory): RedirectResponse
@@ -76,19 +82,23 @@ class RentalAccessoryController extends Controller
             'direction' => ['required', 'in:in,out'],
             'quantity' => ['required', 'integer', 'min:1'],
             'notes' => ['required', 'string', 'max:500'],
+            'division_id' => ['required', 'exists:rental_divisions,id'],
         ]);
 
         DB::transaction(function () use ($data, $accessory) {
             $locked = RentalAccessory::whereKey($accessory->id)->lockForUpdate()->firstOrFail();
-            $before = $locked->stock;
+            $stock = RentalAccessoryStock::where('accessory_id', $locked->id)->where('division_id', $data['division_id'])->lockForUpdate()->first();
+            if (! $stock) throw ValidationException::withMessages(['division_id' => 'Belum ada saldo accessories pada divisi tersebut.']);
+            $before = $stock->quantity;
             $qty = (int) $data['quantity'];
-            if ($data['direction'] === 'out' && $before < $qty) {
+            if ($data['direction'] === 'out' && $stock->available_quantity < $qty) {
                 throw \Illuminate\Validation\ValidationException::withMessages(['quantity' => 'Stok tidak mencukupi.']);
             }
             $after = $data['direction'] === 'in' ? $before + $qty : $before - $qty;
-            $locked->update(['stock' => $after]);
+            $stock->update(['quantity' => $after]);
+            $locked->update(['stock' => max(0, $locked->stock + ($data['direction'] === 'in' ? $qty : -$qty))]);
             RentalStockMovement::create([
-                'accessory_id' => $locked->id, 'division_id' => null,
+                'accessory_id' => $locked->id, 'division_id' => $data['division_id'],
                 'movement_type' => $data['direction'] === 'in' ? 'adjustment_in' : 'adjustment_out',
                 'quantity' => $qty, 'stock_before' => $before, 'stock_after' => $after,
                 'reference_type' => RentalAccessory::class, 'reference_id' => $locked->id,
