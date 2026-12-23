@@ -219,7 +219,7 @@ class RentalTransferController extends Controller
                             ['slug' => Str::slug($categoryName)],
                             ['name' => $categoryName, 'is_active' => true]
                         );
-                        $item = RentalItem::where('serial_number', $detail->serial_number)->lockForUpdate()->first();
+                        $item = RentalItem::withTrashed()->where('serial_number', $detail->serial_number)->lockForUpdate()->first();
                         $values = [
                             'category_id' => $category->id,
                             'division_id' => $lockedTransfer->destination_division_id,
@@ -229,12 +229,12 @@ class RentalTransferController extends Controller
                             'condition' => $detail->condition ?: 'good',
                             'status' => 'available',
                         ];
-                        if ($item) $item->update($values); else $item = RentalItem::create($values);
+                        if ($item) { if ($item->trashed()) $item->restore(); $item->update($values); } else $item = RentalItem::create($values);
                         $detail->update(['item_id' => $item->id, 'received_quantity' => 1]);
                         continue;
                     }
 
-                    $accessory = RentalAccessory::where('code', $detail->item_code)->lockForUpdate()->first();
+                    $accessory = RentalAccessory::withTrashed()->where('code', $detail->item_code)->lockForUpdate()->first();
                     if (! $accessory) {
                         $accessory = RentalAccessory::create([
                             'code' => $detail->item_code,
@@ -244,6 +244,8 @@ class RentalTransferController extends Controller
                             'minimum_stock' => 0,
                             'is_active' => true,
                         ]);
+                    } elseif ($accessory->trashed()) {
+                        $accessory->restore();
                     }
                     $qty = $detail->requested_quantity;
                     $stock = RentalAccessoryStock::firstOrCreate(
