@@ -10,6 +10,7 @@ use App\Models\RentalItem;
 use App\Models\RentalDivision;
 use App\Models\RentalAccessoryStock;
 use App\Models\RentalStockMovement;
+use App\Support\OperationsNotifier;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -78,6 +79,7 @@ class RentalController extends Controller
             $rental->accessories()->sync($this->accessoryPivot($data));
         });
 
+        OperationsNotifier::roles(['superAdmin','manager','admin'], 'Permintaan rental baru', 'Ada permintaan rental baru yang menunggu persetujuan.', route('rentals.index'));
         return redirect()->route('rentals.index')->with('status', 'Permintaan rental berhasil dibuat dan menunggu persetujuan.');
     }
 
@@ -186,6 +188,7 @@ class RentalController extends Controller
             $rental->update(['status' => 1]);
         });
 
+        OperationsNotifier::roles(['gudang'], 'Rental disetujui', 'Rental telah disetujui dan perlu dipersiapkan.', route('rentals.index'));
         return back()->with('status', 'Rental disetujui. Stok item dan accessories telah diperbarui.');
     }
 
@@ -233,6 +236,7 @@ class RentalController extends Controller
             $rental->update(['status' => 3]);
         });
 
+        OperationsNotifier::roles(['superAdmin','manager','admin'], 'Rental selesai', 'Pengembalian rental telah diproses.', route('rentals.index'));
         return back()->with('status', 'Rental selesai dan seluruh stok telah dikembalikan.');
     }
 
