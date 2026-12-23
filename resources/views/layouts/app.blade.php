@@ -1,80 +1,61 @@
 <!doctype html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="id">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-
-    <!-- CSRF Token -->
     <meta name="csrf-token" content="{{ csrf_token() }}">
-
-    <title>{{ config('app.name', 'Laravel') }}</title>
-
-    <!-- Fonts -->
-    <link rel="dns-prefetch" href="//fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=Nunito" rel="stylesheet">
-
-    <!-- Scripts -->
+    <meta name="theme-color" content="#173f36">
+    <title>@yield('title', 'Dashboard') · {{ config('app.name', 'AdhijasaRental') }}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     @vite(['resources/sass/app.scss', 'resources/js/app.js'])
+    @stack('styles')
 </head>
-<body>
-    <div id="app">
-        <nav class="navbar navbar-expand-md navbar-light bg-white shadow-sm">
-            <div class="container">
-                <a class="navbar-brand" href="{{ url('/') }}">
-                    {{ config('app.name', 'Laravel') }}
-                </a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="{{ __('Toggle navigation') }}">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-
-                <div class="collapse navbar-collapse" id="navbarSupportedContent">
-                    <!-- Left Side Of Navbar -->
-                    <ul class="navbar-nav me-auto">
-
-                    </ul>
-
-                    <!-- Right Side Of Navbar -->
-                    <ul class="navbar-nav ms-auto">
-                        <!-- Authentication Links -->
-                        @guest
-                            @if (Route::has('login'))
-                                <li class="nav-item">
-                                    <a class="nav-link" href="{{ route('login') }}">{{ __('Login') }}</a>
-                                </li>
-                            @endif
-
-                            @if (Route::has('register'))
-                                <li class="nav-item">
-                                    <a class="nav-link" href="{{ route('register') }}">{{ __('Register') }}</a>
-                                </li>
-                            @endif
-                        @else
-                            <li class="nav-item dropdown">
-                                <a id="navbarDropdown" class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" v-pre>
-                                    {{ Auth::user()->name }}
-                                </a>
-
-                                <div class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
-                                    <a class="dropdown-item" href="{{ route('logout') }}"
-                                       onclick="event.preventDefault();
-                                                     document.getElementById('logout-form').submit();">
-                                        {{ __('Logout') }}
-                                    </a>
-
-                                    <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
-                                        @csrf
-                                    </form>
-                                </div>
-                            </li>
-                        @endguest
-                    </ul>
-                </div>
-            </div>
+<body class="app-body">
+<div class="app-shell">
+    <aside class="sidebar" id="appSidebar">
+        <a href="{{ route('dashboard') }}" class="brand">
+            <span class="brand-mark"><i class="bi bi-box-seam"></i></span>
+            <span class="brand-copy"><strong>ADHIJASA</strong><small>RENTAL MANAGEMENT</small></span>
+        </a>
+        <div class="sidebar-label">WORKSPACE</div>
+        <nav class="sidebar-nav">
+            <a href="{{ route('dashboard') }}" class="sidebar-link {{ request()->routeIs('dashboard') ? 'active' : '' }}"><i class="bi bi-grid-1x2"></i><span>Dashboard</span></a>
+            <div class="sidebar-label sidebar-label-spaced">OPERASIONAL</div>
+            <a href="#" class="sidebar-link is-disabled" aria-disabled="true"><i class="bi bi-boxes"></i><span>Data Accessories</span><em>Segera</em></a>
+            <a href="#" class="sidebar-link is-disabled" aria-disabled="true"><i class="bi bi-upc-scan"></i><span>Data Item</span><em>Segera</em></a>
+            <a href="#" class="sidebar-link is-disabled" aria-disabled="true"><i class="bi bi-arrow-left-right"></i><span>Transfer Stok</span><em>Segera</em></a>
+            <a href="#" class="sidebar-link is-disabled" aria-disabled="true"><i class="bi bi-building"></i><span>Divisi</span><em>Segera</em></a>
+            @if(auth()->user()->hasAnyRole(['superAdmin', 'manager']))
+                <div class="sidebar-label sidebar-label-spaced">MANAJEMEN</div>
+                <a href="#" class="sidebar-link is-disabled" aria-disabled="true"><i class="bi bi-people"></i><span>Pengguna</span><em>Segera</em></a>
+                <a href="#" class="sidebar-link is-disabled" aria-disabled="true"><i class="bi bi-plug"></i><span>Integrasi Sistem</span><em>Segera</em></a>
+            @endif
         </nav>
-
-        <main class="py-4">
+        <div class="sidebar-bottom">
+            <div class="support-card"><span class="support-icon"><i class="bi bi-shield-check"></i></span><strong>Data tetap aman</strong><p>Aktivitas stok dirancang dengan riwayat dan jejak audit.</p></div>
+            <div class="sidebar-user">
+                <div class="avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</div>
+                <div class="user-meta"><strong>{{ auth()->user()->name }}</strong><small>{{ auth()->user()->getRoleNames()->first() ?? 'User' }}</small></div>
+                <form method="POST" action="{{ route('logout') }}">@csrf<button class="logout-button" type="submit" title="Keluar"><i class="bi bi-box-arrow-right"></i></button></form>
+            </div>
+        </div>
+    </aside>
+    <main class="main-area">
+        <header class="topbar">
+            <button class="mobile-menu" id="sidebarToggle" type="button" aria-label="Buka menu"><i class="bi bi-list"></i></button>
+            <div class="breadcrumb-line"><span>Workspace</span><i class="bi bi-chevron-right"></i><strong>@yield('breadcrumb', 'Dashboard')</strong></div>
+            <div class="topbar-right"><span class="system-status"><span></span> Sistem aktif</span><div class="topbar-date"><i class="bi bi-calendar3"></i> {{ now()->translatedFormat('d F Y') }}</div></div>
+        </header>
+        <div class="page-content">
+            @if(session('status'))<div class="alert alert-success border-0 shadow-sm">{{ session('status') }}</div>@endif
             @yield('content')
-        </main>
-    </div>
+        </div>
+        <footer class="app-footer"><span>© {{ date('Y') }} AdhijasaRental</span><span>Rental Operations Platform</span></footer>
+    </main>
+</div>
+@stack('scripts')
 </body>
 </html>
