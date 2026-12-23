@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
 use App\Models\Rental;
 use App\Models\Problem;
+use App\Support\OperationsNotifier;
 use App\Models\IntegrationOutbox;
 use Illuminate\Support\Facades\Http;
 
@@ -26,6 +27,7 @@ Artisan::command('rentals:mark-overdue', function () {
                 'description' => 'Masa rental telah berakhir tetapi item belum dikembalikan.',
                 'status' => 'open',
             ]);
+            OperationsNotifier::roles(['superAdmin', 'manager', 'admin'], 'Rental terlambat', 'Rental '.$rental->no_inv.' melewati tanggal pengembalian.', route('problems.index'), 'warning');
         }
     }
 
