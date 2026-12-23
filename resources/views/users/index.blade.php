@@ -10,13 +10,13 @@
         <h1>Manajemen Pengguna</h1>
         <p>Buat dan kelola akun staf serta hak akses aplikasi AdhijasaRental.</p>
     </div>
-    <a href="{{ route('users.create') }}" class="btn btn-primary"><i class="bi bi-person-plus me-1"></i> Buat Akun</a>
+    <a href="{{ route('superadmin.users.create') }}" class="btn btn-primary"><i class="bi bi-person-plus me-1"></i> Buat Akun</a>
 </section>
 
 <section class="content-panel">
     <div class="panel-heading flex-wrap gap-3">
         <div><h2>Daftar akun staf</h2><p>{{ $users->total() }} akun terdaftar · Akun Super Admin dilindungi</p></div>
-        <form method="GET" action="{{ route('users.index') }}" class="d-flex gap-2">
+        <form method="GET" action="{{ route('superadmin.users.index') }}" class="d-flex gap-2">
             <input name="q" value="{{ request('q') }}" class="form-control form-control-sm" placeholder="Cari nama atau email..." aria-label="Cari pengguna">
             <button class="btn btn-outline-secondary btn-sm" type="submit" aria-label="Cari"><i class="bi bi-search"></i></button>
         </form>
@@ -38,8 +38,8 @@
                         @endif
                     </td>
                     <td class="text-end text-nowrap">
-                        <a href="{{ route('users.edit', $account) }}" class="btn btn-sm btn-light" title="Edit akun"><i class="bi bi-pencil"></i></a>
-                        <form method="POST" action="{{ route('users.destroy', $account) }}" class="d-inline" onsubmit="return confirm('Hapus akun {{ addslashes($account->name) }}?')">
+                        <a href="{{ route('superadmin.users.edit', $account) }}" class="btn btn-sm btn-light" title="Edit akun"><i class="bi bi-pencil"></i></a>
+                        <form method="POST" action="{{ route('superadmin.users.destroy', $account) }}" class="d-inline" onsubmit="return confirm('Hapus akun {{ addslashes($account->name) }}?')">
                             @csrf @method('DELETE')
                             <button type="submit" class="btn btn-sm btn-light text-danger" title="Hapus akun"><i class="bi bi-trash"></i></button>
                         </form>
