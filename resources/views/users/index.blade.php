@@ -39,10 +39,7 @@
                     </td>
                     <td class="text-end text-nowrap">
                         <a href="{{ route('superadmin.users.edit', $account) }}" class="btn btn-sm btn-light" title="Edit akun"><i class="bi bi-pencil"></i></a>
-                        <form method="POST" action="{{ route('superadmin.users.destroy', $account) }}" class="d-inline" onsubmit="return confirm('Hapus akun {{ addslashes($account->name) }}?')">
-                            @csrf @method('DELETE')
-                            <button type="submit" class="btn btn-sm btn-light text-danger" title="Hapus akun"><i class="bi bi-trash"></i></button>
-                        </form>
+
                     </td>
                 </tr>
             @empty
