@@ -2,7 +2,7 @@
 @section('title','Detail Transfer')
 @section('breadcrumb','Transfer Stok')
 @section('content')
-<section class="welcome-row"><div><div class="eyebrow"><span></span> PERPINDAHAN ASET</div><h1>{{ $transfer->transfer_number }}</h1><p>{{ $transfer->sourceDivision?->name }} → {{ $transfer->destinationDivision?->name }}</p></div><a href="{{ route('transfers.index') }}" class="btn btn-light">Kembali</a></section>
+<section class="welcome-row"><div><div class="eyebrow"><span></span> PERPINDAHAN ASET</div><h1>{{ $transfer->transfer_number }}</h1><p>{{ $transfer->sourceDivision?->name ?? $transfer->source_division_code }} → {{ $transfer->destinationDivision?->name ?? $transfer->destination_division_code }}</p></div><a href="{{ route('transfers.index') }}" class="btn btn-light">Kembali</a></section>
 <section class="content-panel p-4"><div class="mb-3"><span class="status-pill status-{{ $transfer->status }}">{{ ucfirst($transfer->status) }}</span><span class="text-muted small ms-2">{{ $transfer->created_at->format('d M Y H:i') }}</span></div>
 <div class="table-responsive"><table class="table activity-table"><thead><tr><th>Jenis</th><th>Nama</th><th>Serial</th><th>Diminta</th><th>Dikirim</th><th>Diterima</th></tr></thead><tbody>
 @foreach($transfer->details as $detail)<tr><td>{{ ucfirst($detail->item_type) }}</td><td>{{ $detail->item_name }}</td><td>{{ $detail->serial_number ?: '—' }}</td><td>{{ $detail->requested_quantity }}</td><td>{{ $detail->shipped_quantity }}</td><td>{{ $detail->received_quantity }}</td></tr>@endforeach
