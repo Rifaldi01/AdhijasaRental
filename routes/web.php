@@ -41,7 +41,9 @@ Route::middleware(['auth', 'verified', 'role:superAdmin|admin|manager|gudang'])
         Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
         Route::get('/notifications/{id}', [NotificationController::class, 'read'])->name('notifications.read');
         Route::resource('customers', CustomerController::class)->middleware('role:superAdmin|admin|manager');
-        Route::resource('rentals', RentalController::class)->middleware('role:superAdmin|admin|manager');
+        Route::get('/rentals', [RentalController::class, 'index'])->middleware('role:superAdmin|admin|manager|gudang')->name('rentals.index');
+        Route::get('/rentals/{rental}', [RentalController::class, 'show'])->middleware('role:superAdmin|admin|manager|gudang')->name('rentals.show');
+        Route::resource('rentals', RentalController::class)->except(['index', 'show'])->middleware('role:superAdmin|admin|manager');
         Route::resource('transfers', RentalTransferController::class)->only(['index','create','store','show']);
         Route::get('/rental-divisi', [RentalDivisiController::class, 'index'])->name('rental-divisi.index');
         Route::get('/rental-divisi/create', [RentalDivisiController::class, 'create'])->name('rental-divisi.create');
@@ -91,7 +93,7 @@ Route::middleware(['auth', 'verified', 'role:superAdmin|admin|manager|gudang'])
         Route::post('/divisions', [RentalDivisionController::class, 'store'])->middleware('role:superAdmin|manager|admin')->name('divisions.store');
         Route::put('/divisions/{division}', [RentalDivisionController::class, 'update'])->middleware('role:superAdmin|manager|admin')->name('divisions.update');
         Route::delete('/divisions/{division}', [RentalDivisionController::class, 'destroy'])->middleware('role:superAdmin|manager|admin')->name('divisions.destroy');
-        Route::patch('/rentals/{rental}/approve', [RentalController::class, 'approve'])->middleware('role:superAdmin|admin|manager')->name('rentals.approve');
+        Route::patch('/rentals/{rental}/approve', [RentalController::class, 'approve'])->middleware('role:superAdmin|admin|manager|gudang')->name('rentals.approve');
         Route::patch('/rentals/{rental}/return', [RentalController::class, 'returnRental'])->middleware('role:superAdmin|admin|manager|gudang')->name('rentals.return');
         Route::delete('/customers/{customer}/images', [CustomerController::class, 'deleteImage'])->middleware('role:superAdmin|admin|manager')->name('customers.images.destroy');
         Route::redirect('/home', '/dashboard')->name('home');
