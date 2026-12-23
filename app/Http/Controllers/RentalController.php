@@ -91,7 +91,7 @@ class RentalController extends Controller
         return view('rentals.form', [
             'rental' => $rental->load('accessories'),
             'customers' => Customer::orderBy('name')->get(),
-            'items' => RentalItem::whereIn('status', ['available', 'rented'])->orderBy('name')->get(),
+            'items' => RentalItem::where(function ($query) use ($rental) {\n                $query->where('status', 'available')->orWhereIn('id', $rental->item_id ?? []);\n            })->orderBy('name')->get(),
             'accessories' => RentalAccessory::where('is_active', true)->orderBy('name')->get(),
         ]);
     }
@@ -228,7 +228,7 @@ class RentalController extends Controller
             'item_id.*' => ['required', 'distinct', 'exists:rental_items,id'],
             'accessories' => ['nullable', 'array'],
             'accessories.*.id' => ['required', 'exists:rental_accessories,id'],
-            'accessories.*.quantity' => ['required', 'integer', 'min:1'],
+            'accessories.*.quantity' => ['required', 'integer', 'min:0'],
             'tgl_inv' => ['nullable', 'date'],
             'no_inv' => ['nullable', 'string', 'max:80'],
             'name_company' => ['nullable', 'string', 'max:160'],
