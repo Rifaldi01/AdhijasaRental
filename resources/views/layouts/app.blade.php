@@ -45,7 +45,7 @@
             @if(auth()->user()->hasAnyRole(['superAdmin', 'manager']))
                 <div class="sidebar-label sidebar-label-spaced">MANAJEMEN</div>
                 @if(auth()->user()->hasRole('superAdmin'))
-                <a href="{{ route('users.index') }}" class="sidebar-link {{ request()->routeIs('users.*') ? 'active' : '' }}"><i class="bi bi-person-gear"></i><span>Manajemen Pengguna</span></a>
+                <a href="{{ route('superadmin.users.index') }}" class="sidebar-link {{ request()->routeIs('users.*') ? 'active' : '' }}"><i class="bi bi-person-gear"></i><span>Manajemen Pengguna</span></a>
                 @endif
                 <a href="#" class="sidebar-link is-disabled" aria-disabled="true"><i class="bi bi-plug"></i><span>Integrasi Sistem</span><em>Segera</em></a>
             @endif
