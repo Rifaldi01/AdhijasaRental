@@ -51,13 +51,13 @@ class IntegrationApiController extends Controller
             'source_division_code'=>['required','string','max:40'],
             'destination_division_code'=>['required','string','max:40'],
             'items'=>['nullable','array'],
-            'items.*.serial_number'=>['required','string','max:120'],
+            'items.*.serial_number'=>['required','string','max:120','distinct'],
             'items.*.asset_code'=>['nullable','string','max:60'],
             'items.*.name'=>['nullable','string','max:160'],
             'items.*.category_name'=>['nullable','string','max:120'],
             'items.*.condition'=>['nullable','string','max:30'],
             'accessories'=>['nullable','array'],
-            'accessories.*.code'=>['required','string','max:60'],
+            'accessories.*.code'=>['required','string','max:60','distinct'],
             'accessories.*.name'=>['nullable','string','max:160'],
             'accessories.*.unit'=>['nullable','string','max:30'],
             'accessories.*.quantity'=>['required','integer','min:1'],
@@ -168,7 +168,13 @@ class IntegrationApiController extends Controller
         if($transfer->source_division_id===null && $data['status']==='shipped' && $transfer->status==='approved'){
             $transfer->update(['status'=>'shipped','shipped_at'=>now()]);
         }elseif($transfer->destination_division_id===null && $data['status']==='received' && $transfer->status==='shipped'){
-            $transfer->update(['status'=>'received','received_at'=>now()]);
+            DB::transaction(function () use ($transfer) {
+                $locked = RentalTransfer::whereKey($transfer->id)->lockForUpdate()->firstOrFail();
+                foreach ($locked->details()->where('item_type', 'item')->get() as $detail) {
+                    RentalItem::whereKey($detail->item_id)->where('status', 'in_transfer')->update(['status' => 'transferred']);
+                }
+                $locked->update(['status'=>'received','received_at'=>now()]);
+            });
         }elseif($data['status']==='rejected' && $transfer->status==='pending'){
             $transfer->update(['status'=>'rejected']);
         }else{
