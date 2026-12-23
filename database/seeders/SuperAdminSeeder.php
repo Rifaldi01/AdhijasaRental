@@ -13,9 +13,9 @@ class SuperAdminSeeder extends Seeder
      */
     public function run(): void
     {
-        $name = trim((string) env('SUPERADMIN_NAME'));
-        $email = trim((string) env('SUPERADMIN_EMAIL'));
-        $password = (string) env('SUPERADMIN_PASSWORD');
+        $name = trim((string) config('superadmin.name'));
+        $email = trim((string) config('superadmin.email'));
+        $password = (string) config('superadmin.password');
 
         if ($name === '' || $email === '' || $password === '') {
             throw new RuntimeException(
