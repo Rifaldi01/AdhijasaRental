@@ -17,7 +17,14 @@
     <h2 class="h6 fw-bold mb-2">Alamat</h2><p class="text-muted">{{ $customer->addres }}</p>
     <div class="row g-3 mt-1">
         @foreach($customer->image ?? [] as $path)
-            <div class="col-6 col-md-3"><a href="{{ Storage::disk('public')->url($path) }}" target="_blank" rel="noopener"><img src="{{ Storage::disk('public')->url($path) }}" class="img-fluid rounded border" alt="Foto identitas"></a></div>
+            <div class="col-6 col-md-3">
+                <a href="{{ Storage::disk('public')->url($path) }}" target="_blank" rel="noopener"><img src="{{ Storage::disk('public')->url($path) }}" class="img-fluid rounded border" alt="Foto identitas"></a>
+                <form method="POST" action="{{ route('customers.images.destroy', $customer) }}" onsubmit="return confirm('Hapus foto ini?')" class="mt-2">
+                    @csrf @method('DELETE')
+                    <input type="hidden" name="image" value="{{ $path }}">
+                    <button type="submit" class="btn btn-sm btn-outline-danger w-100">Hapus foto</button>
+                </form>
+            </div>
         @endforeach
     </div>
     <hr class="my-4">
