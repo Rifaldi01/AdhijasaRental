@@ -30,6 +30,7 @@ class Rental extends Model
             'biaya_ganti' => 'integer',
             'ongkir' => 'integer',
             'status' => 'integer',
+            'item_id' => 'array',
         ];
     }
 
