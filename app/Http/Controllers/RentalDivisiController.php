@@ -92,6 +92,7 @@ class RentalDivisiController extends Controller
     {
         abort_unless($rentalDivisi->status==='pending',409);
         $rentalDivisi->update(['status'=>'approved','approved_by'=>auth()->id(),'approved_at'=>now()]);
+        OperationsNotifier::user($rentalDivisi->requester, 'Pinjaman divisi disetujui', 'Permintaan '.$rentalDivisi->kode_pinjaman.' telah disetujui.', route('rental-divisi.show',$rentalDivisi));
         return back()->with('status','Permintaan pinjaman divisi disetujui.');
     }
 
@@ -137,6 +138,7 @@ class RentalDivisiController extends Controller
             }
             $loan->update(['status'=>'active','dispatched_by'=>auth()->id(),'dispatched_at'=>now()]);
         });
+        OperationsNotifier::user($rentalDivisi->requester, 'Aset pinjaman dikirim', 'Aset untuk '.$rentalDivisi->kode_pinjaman.' telah diserahkan ke divisi tujuan.', route('rental-divisi.show',$rentalDivisi));
         return back()->with('status','Aset berhasil diserahkan ke divisi tujuan.');
     }
 
@@ -180,6 +182,8 @@ class RentalDivisiController extends Controller
             }
             $loan->update(['status'=>'returned','returned_by'=>auth()->id(),'returned_at'=>now()]);
         });
+        OperationsNotifier::roles(['superAdmin','manager','admin'], 'Peminjaman divisi selesai', 'Aset pada '.$rentalDivisi->kode_pinjaman.' telah dikembalikan ke divisi asal.', route('rental-divisi.index'));
+        OperationsNotifier::user($rentalDivisi->requester, 'Peminjaman divisi selesai', 'Seluruh aset '.$rentalDivisi->kode_pinjaman.' telah dikembalikan.', route('rental-divisi.show',$rentalDivisi));
         return back()->with('status','Peminjaman divisi berhasil dikembalikan.');
     }
 
@@ -187,6 +191,7 @@ class RentalDivisiController extends Controller
     {
         abort_unless($rentalDivisi->status==='pending',409);
         $rentalDivisi->update(['status'=>'rejected','approved_by'=>auth()->id(),'approved_at'=>now()]);
+        OperationsNotifier::user($rentalDivisi->requester, 'Pinjaman divisi ditolak', 'Permintaan '.$rentalDivisi->kode_pinjaman.' ditolak.', route('rental-divisi.show',$rentalDivisi), 'warning');
         return back()->with('status','Permintaan pinjaman divisi ditolak.');
     }
 }
