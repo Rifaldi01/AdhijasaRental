@@ -8,6 +8,7 @@ use App\Http\Controllers\RentalItemController;
 use App\Http\Controllers\RentalCategoryController;
 use App\Http\Controllers\RentalDivisionController;
 use App\Http\Controllers\RentalTransferController;
+use App\Http\Controllers\RentalStockMovementController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -28,6 +29,7 @@ Route::middleware(['auth', 'verified', 'role:superAdmin|admin|manager|gudang'])
         Route::resource('customers', CustomerController::class)->middleware('role:superAdmin|admin|manager');
         Route::resource('rentals', RentalController::class)->middleware('role:superAdmin|admin|manager');
         Route::resource('accessories', RentalAccessoryController::class)->except(['show']);
+        Route::get('/stock-movements', [RentalStockMovementController::class, 'index'])->name('stock-movements.index');
         Route::patch('/accessories/{accessory}/stock', [RentalAccessoryController::class, 'adjustStock'])->name('accessories.stock');
         Route::resource('items', RentalItemController::class)->except(['show']);
         Route::get('/categories', [RentalCategoryController::class, 'index'])->name('categories.index');
