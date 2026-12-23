@@ -9,6 +9,8 @@ use App\Http\Controllers\RentalCategoryController;
 use App\Http\Controllers\RentalDivisionController;
 use App\Http\Controllers\RentalTransferController;
 use App\Http\Controllers\RentalStockMovementController;
+use App\Http\Controllers\DebtController;
+use App\Http\Controllers\ProblemController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -28,6 +30,11 @@ Route::middleware(['auth', 'verified', 'role:superAdmin|admin|manager|gudang'])
         Route::get('/dashboard', DashboardController::class)->name('dashboard');
         Route::resource('customers', CustomerController::class)->middleware('role:superAdmin|admin|manager');
         Route::resource('rentals', RentalController::class)->middleware('role:superAdmin|admin|manager');
+        Route::post('/rentals/{rental}/debts', [DebtController::class, 'store'])->middleware('role:superAdmin|admin|manager')->name('rentals.debts.store');
+        Route::delete('/rentals/{rental}/debts/{debt}', [DebtController::class, 'destroy'])->middleware('role:superAdmin|admin|manager')->name('rentals.debts.destroy');
+        Route::post('/rentals/{rental}/problems', [ProblemController::class, 'store'])->name('rentals.problems.store');
+        Route::get('/problems', [ProblemController::class, 'index'])->name('problems.index');
+        Route::patch('/problems/{problem}/resolve', [ProblemController::class, 'resolve'])->name('problems.resolve');
         Route::resource('accessories', RentalAccessoryController::class)->except(['show']);
         Route::get('/stock-movements', [RentalStockMovementController::class, 'index'])->name('stock-movements.index');
         Route::patch('/accessories/{accessory}/stock', [RentalAccessoryController::class, 'adjustStock'])->name('accessories.stock');
