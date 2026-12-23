@@ -254,7 +254,11 @@ class RentalController extends Controller
         $pivot = [];
         foreach ($data['accessories'] ?? [] as $row) {
             $id = (int) $row['id'];
-            $pivot[$id] = ['quantity' => ($pivot[$id]['quantity'] ?? 0) + (int) $row['quantity']];
+            $quantity = (int) $row['quantity'];
+            if ($quantity < 1) {
+                continue;
+            }
+            $pivot[$id] = ['quantity' => ($pivot[$id]['quantity'] ?? 0) + $quantity];
         }
 
         return $pivot;
