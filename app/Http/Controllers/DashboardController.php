@@ -15,19 +15,30 @@ class DashboardController extends Controller
         };
 
         $lowStock = 0;
-        if (Schema::hasTable('rental_accessories')) {
-            $lowStock = DB::table('rental_accessories')
-                ->whereNull('deleted_at')
-                ->whereColumn('stock', '<=', 'minimum_stock')
-                ->count();
+        if (
+            Schema::hasTable('rental_accessories')
+            && Schema::hasColumn('rental_accessories', 'stock')
+            && Schema::hasColumn('rental_accessories', 'minimum_stock')
+        ) {
+            $query = DB::table('rental_accessories')
+                ->whereColumn('stock', '<=', 'minimum_stock');
+
+            if (Schema::hasColumn('rental_accessories', 'deleted_at')) {
+                $query->whereNull('deleted_at');
+            }
+
+            $lowStock = $query->count();
         }
 
         $availableItems = 0;
-        if (Schema::hasTable('rental_items')) {
-            $availableItems = DB::table('rental_items')
-                ->whereNull('deleted_at')
-                ->where('status', 'available')
-                ->count();
+        if (Schema::hasTable('rental_items') && Schema::hasColumn('rental_items', 'status')) {
+            $query = DB::table('rental_items')->where('status', 'available');
+
+            if (Schema::hasColumn('rental_items', 'deleted_at')) {
+                $query->whereNull('deleted_at');
+            }
+
+            $availableItems = $query->count();
         }
 
         $recentTransfers = collect();
@@ -46,8 +57,9 @@ class DashboardController extends Controller
                 'divisions' => $count('rental_divisions'),
                 'low_stock' => $lowStock,
                 'pending_transfers' => Schema::hasTable('rental_transfers')
-                    ? DB::table('rental_transfers')->where('status', 'pending')->count()
-                    : 0,
+                    && Schema::hasColumn('rental_transfers', 'status')
+                        ? DB::table('rental_transfers')->where('status', 'pending')->count()
+                        : 0,
             ],
             'recentTransfers' => $recentTransfers,
         ]);
