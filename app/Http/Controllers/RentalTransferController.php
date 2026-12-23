@@ -5,6 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\RentalAccessory;
 use App\Models\RentalAccessoryStock;
 use App\Models\RentalDivision;
+use App\Models\RentalCategory;
+use App\Models\IntegrationPartner;
+use App\Models\IntegrationOutbox;
 use App\Models\RentalItem;
 use App\Models\RentalStockMovement;
 use App\Models\RentalTransfer;
@@ -13,6 +16,7 @@ use App\Support\OperationsNotifier;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -105,6 +109,7 @@ class RentalTransferController extends Controller
     public function ship(RentalTransfer $transfer): RedirectResponse
     {
         abort_unless(auth()->user()->hasAnyRole(['superAdmin', 'manager', 'admin', 'gudang']), 403);
+        abort_unless($transfer->source_division_id !== null, 409, 'Transfer ini dikirim oleh sistem eksternal.');
 
         DB::transaction(function () use ($transfer) {
             $lockedTransfer = RentalTransfer::whereKey($transfer->id)->lockForUpdate()->firstOrFail();
@@ -160,6 +165,59 @@ class RentalTransferController extends Controller
             }
 
             foreach ($lockedTransfer->details as $detail) {
+                if ($lockedTransfer->source_division_id === null) {
+                    if ($detail->item_type === 'item') {
+                        $categoryName = $detail->category_name ?: 'Transfer Integrasi';
+                        $category = RentalCategory::firstOrCreate(
+                            ['slug' => Str::slug($categoryName)],
+                            ['name' => $categoryName, 'is_active' => true]
+                        );
+                        $item = RentalItem::where('serial_number', $detail->serial_number)->lockForUpdate()->first();
+                        $values = [
+                            'category_id' => $category->id,
+                            'division_id' => $lockedTransfer->destination_division_id,
+                            'asset_code' => $detail->item_code ?: $detail->serial_number,
+                            'name' => $detail->item_name,
+                            'serial_number' => $detail->serial_number,
+                            'condition' => $detail->condition ?: 'good',
+                            'status' => 'available',
+                        ];
+                        if ($item) $item->update($values); else $item = RentalItem::create($values);
+                        $detail->update(['item_id' => $item->id, 'received_quantity' => 1]);
+                        continue;
+                    }
+
+                    $accessory = RentalAccessory::where('code', $detail->item_code)->lockForUpdate()->first();
+                    if (! $accessory) {
+                        $accessory = RentalAccessory::create([
+                            'code' => $detail->item_code,
+                            'name' => $detail->item_name,
+                            'unit' => $detail->unit ?: 'pcs',
+                            'stock' => 0,
+                            'minimum_stock' => 0,
+                            'is_active' => true,
+                        ]);
+                    }
+                    $qty = $detail->requested_quantity;
+                    $stock = RentalAccessoryStock::firstOrCreate(
+                        ['accessory_id' => $accessory->id, 'division_id' => $lockedTransfer->destination_division_id],
+                        ['quantity' => 0, 'reserved_quantity' => 0]
+                    );
+                    $stock = RentalAccessoryStock::whereKey($stock->id)->lockForUpdate()->firstOrFail();
+                    $before = $stock->quantity;
+                    $stock->increment('quantity', $qty);
+                    $accessory->increment('stock', $qty);
+                    $detail->update(['item_id' => $accessory->id, 'received_quantity' => $qty]);
+                    RentalStockMovement::create([
+                        'accessory_id' => $accessory->id, 'division_id' => $lockedTransfer->destination_division_id,
+                        'movement_type' => 'transfer_in', 'quantity' => $qty,
+                        'stock_before' => $before, 'stock_after' => $before + $qty,
+                        'reference_type' => RentalTransfer::class, 'reference_id' => $lockedTransfer->id,
+                        'created_by' => auth()->id(), 'notes' => 'Transfer masuk '.$lockedTransfer->transfer_number,
+                    ]);
+                    continue;
+                }
+
                 if ($detail->item_type === 'item') {
                     $item = RentalItem::whereKey($detail->item_id)->lockForUpdate()->firstOrFail();
                     if ($item->status !== 'in_transfer') {
@@ -171,6 +229,7 @@ class RentalTransferController extends Controller
                 }
 
                 $qty = $detail->shipped_quantity;
+                $accessory = RentalAccessory::whereKey($detail->item_id)->lockForUpdate()->firstOrFail();
                 $stock = RentalAccessoryStock::firstOrCreate(
                     ['accessory_id' => $detail->item_id, 'division_id' => $lockedTransfer->destination_division_id],
                     ['quantity' => 0, 'reserved_quantity' => 0]
@@ -178,6 +237,7 @@ class RentalTransferController extends Controller
                 $stock = RentalAccessoryStock::whereKey($stock->id)->lockForUpdate()->firstOrFail();
                 $before = $stock->quantity;
                 $stock->increment('quantity', $qty);
+                $accessory->increment('stock', $qty);
                 $detail->update(['received_quantity' => $qty]);
                 RentalStockMovement::create([
                     'accessory_id' => $detail->item_id, 'division_id' => $lockedTransfer->destination_division_id,
@@ -189,6 +249,22 @@ class RentalTransferController extends Controller
             }
 
             $lockedTransfer->update(['status' => 'received', 'received_by' => auth()->id(), 'received_at' => now()]);
+
+            if ($lockedTransfer->source_division_id === null) {
+                $partner = IntegrationPartner::where('code', 'PENJUALAN_APP')->first();
+                if ($partner) {
+                    IntegrationOutbox::create([
+                        'event_uuid' => (string) Str::uuid(),
+                        'partner_id' => $partner->id,
+                        'event_type' => 'transfer.status',
+                        'aggregate_type' => RentalTransfer::class,
+                        'aggregate_id' => (string) $lockedTransfer->id,
+                        'payload' => ['external_request_id' => $lockedTransfer->notes ? trim(explode('.', $lockedTransfer->notes)[0]) : $lockedTransfer->uuid, 'status' => 'received'],
+                        'status' => 'pending',
+                        'available_at' => now(),
+                    ]);
+                }
+            }
         });
 
         OperationsNotifier::roles(['superAdmin','manager','admin'], 'Transfer diterima', 'Penerimaan transfer telah dikonfirmasi.', route('transfers.index'));
