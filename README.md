@@ -135,3 +135,6 @@ GitHub Actions menjalankan instalasi dependency, pemeriksaan route Laravel, migr
 
 
 Fitur tambahan pada branch ini mencakup cicilan service, laporan operasional dengan ekspor CSV, serta penyesuaian agregat stok untuk transfer lokal dan lintas sistem, serta perbaikan pemeriksaan import pada CI, notifikasi otomatis untuk rental terlambat, dan callback integrasi idempoten.
+
+
+Fitur tambahan: peminjaman internal antar divisi kini memiliki alur permintaan, persetujuan, pengiriman, dan pengembalian; item berserial serta stok accessories berpindah dengan audit movement tanpa menggandakan stok total.
