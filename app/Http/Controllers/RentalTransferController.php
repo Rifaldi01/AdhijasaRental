@@ -71,7 +71,8 @@ class RentalTransferController extends Controller
             ]);
 
             foreach ($data['items'] ?? [] as $itemId) {
-                $item = RentalItem::findOrFail($itemId);
+                $item = RentalItem::where('division_id', $data['source_division_id'])
+                    ->where('status', 'available')->whereKey($itemId)->firstOrFail();
                 $transfer->details()->create([
                     'item_type' => 'item', 'item_id' => $item->id,
                     'item_code' => $item->asset_code, 'item_name' => $item->name,
