@@ -30,6 +30,7 @@ return [
 
     'adhijasa_integration' => [
         'token' => env('ADHIJASA_INTEGRATION_TOKEN'),
+        'partner_url' => env('PENJUALAN_APP_API_URL'),
     ],
 
     'slack' => [
