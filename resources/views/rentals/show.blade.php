@@ -25,7 +25,10 @@
         @forelse($rental->accessories as $accessory)<tr><td>{{ $accessory->name }}</td><td>{{ $accessory->pivot->quantity }} {{ $accessory->unit }}</td></tr>@empty<tr><td colspan="2">Tidak ada accessories.</td></tr>@endforelse
     </tbody></table></div>
     @if($rental->status === 0)
-        <div class="d-flex gap-2 mt-4"><a href="{{ route('rentals.edit', $rental) }}" class="btn btn-outline-secondary">Edit</a>
+        <div class="d-flex gap-2 mt-4">
+            @if(auth()->user()->hasAnyRole(['superAdmin','manager','admin']))
+                <a href="{{ route('rentals.edit', $rental) }}" class="btn btn-outline-secondary">Edit</a>
+            @endif
             @if(auth()->user()->hasAnyRole(['superAdmin','manager','admin','gudang']))
                 <form method="POST" action="{{ route('rentals.approve', $rental) }}" onsubmit="return confirm('Setujui rental dan keluarkan stok?')">@csrf @method('PATCH')<button class="btn btn-primary">Setujui Rental</button></form>
             @endif
