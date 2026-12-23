@@ -15,7 +15,7 @@ return new class extends Migration
         Schema::create('rentals', function (Blueprint $table) {
             $table->id();
             $table->foreignId('customer_id')->constrained('customers')->restrictOnDelete();
-            $table->unsignedBigInteger('item_id')->nullable()->index();
+            $table->longText('item_id')->nullable();
             $table->unsignedBigInteger('accessories_id')->nullable()->index();
             $table->date('tgl_inv')->nullable();
             $table->string('total_invoice', 40)->nullable();
