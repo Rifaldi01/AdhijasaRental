@@ -154,6 +154,42 @@ class RentalTransferController extends Controller
             $lockedTransfer->update(['status' => 'shipped', 'shipped_by' => auth()->id(), 'shipped_at' => now()]);
         });
 
+        $sentTransfer = RentalTransfer::with('details')->findOrFail($transfer->id);
+        if ($sentTransfer->destination_division_id === null) {
+            $partner = IntegrationPartner::firstOrCreate(
+                ['code' => 'PENJUALAN_APP'],
+                ['uuid' => (string) Str::uuid(), 'name' => 'PenjualanApp', 'base_url' => config('services.adhijasa_integration.partner_url'), 'status' => 'active']
+            );
+            if (! $partner->base_url) $partner->update(['base_url' => config('services.adhijasa_integration.partner_url')]);
+            IntegrationOutbox::create([
+                'event_uuid' => (string) Str::uuid(),
+                'partner_id' => $partner->id,
+                'event_type' => 'transfer.requested',
+                'aggregate_type' => RentalTransfer::class,
+                'aggregate_id' => (string) $sentTransfer->id,
+                'payload' => [
+                    'external_request_id' => $sentTransfer->uuid,
+                    'source_system' => 'AdhijasaRental',
+                    'destination_system' => 'PenjualanApp',
+                    'source_division_code' => $sentTransfer->source_division_code,
+                    'destination_division_code' => $sentTransfer->destination_division_code,
+                    'items' => $sentTransfer->details->where('item_type', 'item')->map(fn ($d) => [
+                        'serial_number' => $d->serial_number,
+                        'asset_code' => $d->item_code,
+                        'name' => $d->item_name,
+                        'category_name' => $d->category_name,
+                        'condition' => $d->condition,
+                    ])->values()->all(),
+                    'accessories' => $sentTransfer->details->where('item_type', 'accessory')->map(fn ($d) => [
+                        'code' => $d->item_code, 'name' => $d->item_name,
+                        'unit' => $d->unit, 'quantity' => $d->shipped_quantity,
+                    ])->values()->all(),
+                    'notes' => $sentTransfer->notes,
+                ],
+                'status' => 'pending',
+                'available_at' => now(),
+            ]);
+        }
         OperationsNotifier::roles(['superAdmin','manager','admin'], 'Transfer dikirim', 'Barang transfer sedang dalam perjalanan ke divisi tujuan.', route('transfers.index'));
         return back()->with('status', 'Transfer berhasil dikirim. Stok sedang dalam perjalanan.');
     }
