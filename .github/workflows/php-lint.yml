@@ -1,4 +1,4 @@
-name: PHP syntax validation
+name: Application validation
 on:
   push:
     branches: ['**']
@@ -6,13 +6,33 @@ on:
     branches: [main]
   workflow_dispatch:
 jobs:
-  php-lint:
+  validate:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
-      - name: Lint PHP source
+          extensions: mbstring, bcmath, pdo_mysql, gd, intl
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install PHP dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Prepare Laravel environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+      - name: Validate routes and Blade templates
+        run: |
+          php artisan route:list --except-vendor
+          php artisan view:cache
+      - name: Build frontend assets
+        run: |
+          npm ci
+          npm run build
+      - name: PHP syntax lint
         run: |
           find app bootstrap config database routes -type f -name '*.php' -print0 | xargs -0 -n1 php -l
