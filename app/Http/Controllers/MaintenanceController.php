@@ -18,7 +18,7 @@ class MaintenanceController extends Controller
 
     public function create(): View
     {
-        $items = RentalItem::whereIn('status', ['available','maintenance'])->orderBy('name')->get();
+        $items = RentalItem::where('status', 'available')->orderBy('name')->get();
         return view('maintenances.form', compact('items'));
     }
 
