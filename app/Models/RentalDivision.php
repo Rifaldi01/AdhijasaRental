@@ -20,4 +20,9 @@ class RentalDivision extends Model
     {
         return $this->hasMany(RentalItem::class, 'division_id');
     }
+
+    public function accessoryStocks()
+    {
+        return $this->hasMany(RentalAccessoryStock::class, 'division_id');
+    }
 }
