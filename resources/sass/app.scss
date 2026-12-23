@@ -110,3 +110,21 @@ a { text-decoration:none; }
 .content-panel .form-control { min-height:40px; border-color:#e4ebe7; border-radius:9px; font-size:12px; }
 .content-panel textarea.form-control { min-height:90px; }
 @media (max-width: 1050px) { .metric-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+
+/* Responsive navigation drawer */
+.sidebar-backdrop { display:none; }
+@media (max-width:760px) {
+    .sidebar-backdrop { position:fixed; inset:0; z-index:29; display:block; visibility:hidden; opacity:0; background:rgba(7,19,63,.48); backdrop-filter:blur(2px); transition:opacity .25s ease, visibility .25s ease; }
+    .sidebar-backdrop.is-visible { visibility:visible; opacity:1; }
+    body.sidebar-visible { overflow:hidden; }
+    .sidebar { height:100dvh; overflow-y:auto; overscroll-behavior:contain; }
+    .sidebar-nav { min-height:0; padding-bottom:12px; }
+    .sidebar-bottom { position:sticky; bottom:0; padding-top:8px; background:linear-gradient(180deg,rgba(7,19,63,0),#07133f 14%); }
+    .topbar { gap:8px; }
+    .breadcrumb-line { min-width:0; overflow:hidden; white-space:nowrap; }
+    .breadcrumb-line strong { overflow:hidden; text-overflow:ellipsis; }
+}
+@media (min-width:761px) {
+    .sidebar { transform:none; }
+    .sidebar-backdrop { display:none; }
+}
