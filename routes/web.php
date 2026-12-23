@@ -1,21 +1,22 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\DashboardController;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return view('welcome');
+    return auth()->check()
+        ? redirect()->route('dashboard')
+        : redirect()->route('login');
 });
 
 Auth::routes([
     'verify' => true,
     'register' => false,
 ]);
-Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
-Route::middleware(['auth', 'verified'])->group(function () {
 
-    Route::get('/dashboard', function () {
-        return view('home');
-    })->name('dashboard');
-
-});
+Route::middleware(['auth', 'verified', 'role:superAdmin|admin|manager|gudang'])
+    ->group(function () {
+        Route::get('/dashboard', DashboardController::class)->name('dashboard');
+        Route::redirect('/home', '/dashboard')->name('home');
+    });
