@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Problem;
 use App\Models\Rental;
+use App\Support\OperationsNotifier;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -23,6 +24,7 @@ class ProblemController extends Controller
             'rental_id' => $rental->id, 'description' => $data['description'],
             'status' => 'open', 'reported_by' => auth()->id(),
         ]);
+        OperationsNotifier::roles(['superAdmin','manager','admin'], 'Kendala rental baru', 'Kendala baru dicatat pada rental '.$rental->no_inv.'.', route('problems.index'), 'warning');
         return back()->with('status', 'Kendala rental berhasil dicatat.');
     }
 
