@@ -97,6 +97,7 @@ class IntegrationApiController extends Controller
                 'transfer_number'=>'EXT-TRF-'.now()->format('Ymd').'-'.strtoupper(Str::random(5)),
                 'source_division_id'=>null,'destination_division_id'=>$destination->id,
                 'source_division_code'=>$data['source_division_code'],
+                'external_request_id'=>$data['external_request_id'],
                 'destination_division_code'=>$data['destination_division_code'],
                 'source_system'=>'PenjualanApp','destination_system'=>'AdhijasaRental',
                 'status'=>'pending','notes'=>'Transfer masuk dari PenjualanApp '.$data['external_request_id'].'. '.($data['notes']??''),
