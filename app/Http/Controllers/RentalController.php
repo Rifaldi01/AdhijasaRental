@@ -199,7 +199,7 @@ class RentalController extends Controller
 
             $items = RentalItem::whereIn('id', $rental->item_id ?? [])->lockForUpdate()->get();
             foreach ($items as $item) {
-                $item->update(['status' => 'available']);
+                $item->update(['status' => $item->condition === 'good' ? 'available' : 'maintenance']);
             }
 
             foreach ($rental->accessories as $accessory) {
