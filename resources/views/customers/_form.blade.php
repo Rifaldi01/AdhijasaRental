@@ -1,0 +1,12 @@
+@php($editing = $customer->exists)
+<div class="content-panel">
+    <div class="row g-3">
+        <div class="col-md-6"><label class="form-label">Nama lengkap <span class="text-danger">*</span></label><input name="name" value="{{ old('name', $customer->name) }}" class="form-control @error('name') is-invalid @enderror" required>@error('name')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+        <div class="col-md-6"><label class="form-label">Nomor identitas (KTP/SIM) <span class="text-danger">*</span></label><input name="no_identity" value="{{ old('no_identity', $customer->no_identity) }}" class="form-control @error('no_identity') is-invalid @enderror" required>@error('no_identity')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+        <div class="col-md-6"><label class="form-label">Nomor telepon <span class="text-danger">*</span></label><input name="phone" value="{{ old('phone', $customer->phone) }}" class="form-control @error('phone') is-invalid @enderror" required>@error('phone')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+        <div class="col-md-6"><label class="form-label">Nomor WhatsApp</label><input name="phn" value="{{ old('phn', $customer->phn) }}" class="form-control @error('phn') is-invalid @enderror">@error('phn')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+        <div class="col-12"><label class="form-label">Alamat lengkap <span class="text-danger">*</span></label><textarea name="addres" rows="3" class="form-control @error('addres') is-invalid @enderror" required>{{ old('addres', $customer->addres) }}</textarea>@error('addres')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+        <div class="col-12"><label class="form-label">Foto identitas {{ $editing ? '(opsional, dapat menambahkan beberapa foto)' : '(opsional)' }}</label><input type="file" name="images[]" accept="image/jpeg,image/png,image/webp" multiple class="form-control @error('images.*') is-invalid @enderror"><div class="form-text">Format JPG, PNG, WEBP. Maksimal 5 MB per foto, maksimal 10 foto per penyimpanan.</div>@error('images.*')<div class="text-danger small">{{ $message }}</div>@enderror</div>
+    </div>
+</div>
+<div class="d-flex justify-content-end gap-2 mt-3"><a href="{{ route('customers.index') }}" class="btn btn-light">Batal</a><button class="btn btn-primary"><i class="bi bi-check2 me-1"></i> {{ $editing ? 'Simpan Perubahan' : 'Simpan Customer' }}</button></div>
