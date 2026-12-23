@@ -161,6 +161,9 @@ class IntegrationApiController extends Controller
     {
         $data=$request->validate(['status'=>['required','in:shipped,received,rejected']]);
         $transfer=RentalTransfer::where('uuid',$uuid)->firstOrFail();
+        if ($transfer->status === $data['status']) {
+            return response()->json(['uuid'=>$transfer->uuid,'status'=>$transfer->status]);
+        }
 
         if($transfer->source_division_id===null && $data['status']==='shipped' && $transfer->status==='approved'){
             $transfer->update(['status'=>'shipped','shipped_at'=>now()]);
