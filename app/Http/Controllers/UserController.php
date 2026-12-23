@@ -1,15 +1,14 @@
 <?php
 
-namespace App\\Http\\Controllers;
+namespace App\Http\Controllers;
 
-use App\\Models\\User;
-use Illuminate\\Http\\RedirectResponse;
-use Illuminate\\Http\\Request;
-use Illuminate\\Support\\Facades\\DB;
-use Illuminate\\Validation\\Rule;
-use Illuminate\\Validation\\Rules\\Password;
-use Illuminate\\View\\View;
-use Spatie\\Permission\\Models\\Role;
+use App\Models\User;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
+use Illuminate\View\View;
 
 class UserController extends Controller
 {
@@ -57,7 +56,7 @@ class UserController extends Controller
             $user->assignRole($validated['role']);
         });
 
-        return redirect()->route('users.index')->with('status', 'Akun pengguna berhasil dibuat. Pengguna perlu memverifikasi email sebelum masuk.');
+        return redirect()->route('superadmin.users.index')->with('status', 'Akun pengguna berhasil dibuat. Pengguna perlu memverifikasi email sebelum masuk.');
     }
 
     public function edit(User $user): View
@@ -100,7 +99,7 @@ class UserController extends Controller
             $user->syncRoles([$validated['role']]);
         });
 
-        return redirect()->route('users.index')->with('status', 'Akun pengguna berhasil diperbarui.');
+        return redirect()->route('superadmin.users.index')->with('status', 'Akun pengguna berhasil diperbarui.');
     }
 
     public function destroy(User $user): RedirectResponse
@@ -109,6 +108,6 @@ class UserController extends Controller
 
         $user->delete();
 
-        return redirect()->route('users.index')->with('status', 'Akun pengguna berhasil dihapus.');
+        return redirect()->route('superadmin.users.index')->with('status', 'Akun pengguna berhasil dihapus.');
     }
 }
