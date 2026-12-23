@@ -26,11 +26,11 @@
     </tbody></table></div>
     @if($rental->status === 0)
         <div class="d-flex gap-2 mt-4"><a href="{{ route('rentals.edit', $rental) }}" class="btn btn-outline-secondary">Edit</a>
-            @if(auth()->user()->hasAnyRole(['superAdmin','manager','admin']))
+            @if(auth()->user()->hasAnyRole(['superAdmin','manager','admin','gudang']))
                 <form method="POST" action="{{ route('rentals.approve', $rental) }}" onsubmit="return confirm('Setujui rental dan keluarkan stok?')">@csrf @method('PATCH')<button class="btn btn-primary">Setujui Rental</button></form>
             @endif
         </div>
-    @elseif(in_array($rental->status, [1,2]) && auth()->user()->hasAnyRole(['superAdmin','manager','admin']))
+    @elseif(in_array($rental->status, [1,2]) && auth()->user()->hasAnyRole(['superAdmin','manager','admin','gudang']))
         <form method="POST" action="{{ route('rentals.return', $rental) }}" onsubmit="return confirm('Konfirmasi seluruh item dan accessories telah kembali?')" class="mt-4">@csrf @method('PATCH')<button class="btn btn-primary">Proses Pengembalian</button></form>
     @endif
 </section>
