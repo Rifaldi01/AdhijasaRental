@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Customer;
+use App\Models\Bank;
 use App\Models\Service;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -20,7 +21,7 @@ class ServiceController extends Controller
     public function show(Service $service): View
     {
         $service->load(['customer','debtPayments.bank']);
-        $banks=\\App\\Models\\Bank::orderBy('name')->get();
+        $banks=Bank::orderBy('name')->get();
         return view('services.show',compact('service','banks'));
     }
 
