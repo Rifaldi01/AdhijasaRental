@@ -7,6 +7,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class RentalCategoryController extends Controller
@@ -34,7 +35,7 @@ class RentalCategoryController extends Controller
     public function update(Request $request, RentalCategory $category): RedirectResponse
     {
         $data = $request->validate([
-            'name' => ['required', 'string', 'max:120'],
+            'name' => ['required', 'string', 'max:120', Rule::unique('rental_categories','name')->ignore($category->id)],
             'description' => ['nullable', 'string'],
             'is_active' => ['required', 'boolean'],
         ]);
