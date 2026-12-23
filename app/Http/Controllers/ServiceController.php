@@ -40,7 +40,7 @@ class ServiceController extends Controller
             'type'=>['required','string','max:60'],
             'service_type'=>['required','string','max:80'],
             'total_invoice'=>['required','integer','min:0'],
-            'nominal_in'=>['required','integer','min:0'],
+            'nominal_in'=>['required','integer','min:0','lte:total_invoice'],
             'discount'=>['nullable','integer','min:0'],
             'replacement_cost'=>['nullable','integer','min:0'],
             'shipping_cost'=>['nullable','integer','min:0'],
