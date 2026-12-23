@@ -17,6 +17,13 @@ class ServiceController extends Controller
         return view('services.index', compact('services'));
     }
 
+    public function show(Service $service): View
+    {
+        $service->load(['customer','debtPayments.bank']);
+        $banks=\\App\\Models\\Bank::orderBy('name')->get();
+        return view('services.show',compact('service','banks'));
+    }
+
     public function create(): View
     {
         return view('services.form', ['customers'=>Customer::orderBy('name')->get()]);
