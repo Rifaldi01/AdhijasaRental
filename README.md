@@ -143,3 +143,5 @@ Fitur tambahan: peminjaman internal antar divisi kini memiliki alur permintaan, 
 Dashboard juga menampilkan permintaan peminjaman divisi yang masih menunggu persetujuan.
 
 Surat jalan peminjaman divisi dapat dicetak dari halaman detail, dan pemohon menerima notifikasi ketika permintaan disetujui, dikirim, ditolak, atau dikembalikan.
+
+CI juga memasang ekstensi PDO SQLite untuk test suite dan PDO MySQL untuk migrasi database.
