@@ -47,10 +47,10 @@ Route::middleware(['auth', 'verified', 'role:superAdmin|admin|manager|gudang'])
         Route::get('/rental-divisi/create', [RentalDivisiController::class, 'create'])->name('rental-divisi.create');
         Route::post('/rental-divisi', [RentalDivisiController::class, 'store'])->name('rental-divisi.store');
         Route::get('/rental-divisi/{rentalDivisi}', [RentalDivisiController::class, 'show'])->name('rental-divisi.show');
-        Route::patch('/rental-divisi/{rentalDivisi}/approve', [RentalDivisiController::class, 'approve'])->name('rental-divisi.approve');
-        Route::patch('/rental-divisi/{rentalDivisi}/dispatch', [RentalDivisiController::class, 'dispatch'])->name('rental-divisi.dispatch');
-        Route::patch('/rental-divisi/{rentalDivisi}/return', [RentalDivisiController::class, 'returnLoan'])->name('rental-divisi.return');
-        Route::patch('/rental-divisi/{rentalDivisi}/reject', [RentalDivisiController::class, 'reject'])->name('rental-divisi.reject');
+        Route::patch('/rental-divisi/{rentalDivisi}/approve', [RentalDivisiController::class, 'approve'])->middleware('role:superAdmin|manager|admin')->name('rental-divisi.approve');
+        Route::patch('/rental-divisi/{rentalDivisi}/dispatch', [RentalDivisiController::class, 'dispatch'])->middleware('role:superAdmin|manager|admin|gudang')->name('rental-divisi.dispatch');
+        Route::patch('/rental-divisi/{rentalDivisi}/return', [RentalDivisiController::class, 'returnLoan'])->middleware('role:superAdmin|manager|admin|gudang')->name('rental-divisi.return');
+        Route::patch('/rental-divisi/{rentalDivisi}/reject', [RentalDivisiController::class, 'reject'])->middleware('role:superAdmin|manager|admin')->name('rental-divisi.reject');
         Route::patch('/transfers/{transfer}/approve', [RentalTransferController::class, 'approve'])->name('transfers.approve');
         Route::patch('/transfers/{transfer}/ship', [RentalTransferController::class, 'ship'])->name('transfers.ship');
         Route::patch('/transfers/{transfer}/receive', [RentalTransferController::class, 'receive'])->name('transfers.receive');
