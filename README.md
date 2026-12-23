@@ -132,3 +132,6 @@ Pada server, daftarkan Laravel Scheduler melalui cron sesuai dokumentasi Laravel
 ## Validasi otomatis
 
 GitHub Actions menjalankan instalasi dependency, pemeriksaan route Laravel, migrasi database MySQL, pemeriksaan route Laravel, kompilasi Blade, build asset frontend, dan PHP syntax lint pada setiap push ke branch.
+
+
+Fitur tambahan pada branch ini mencakup cicilan service, laporan operasional dengan ekspor CSV, serta penyesuaian agregat stok untuk transfer lokal dan lintas sistem.
