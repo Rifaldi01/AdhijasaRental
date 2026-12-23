@@ -1,4 +1,4 @@
-.name: PHP syntax validation
+name: PHP syntax validation
 on:
   push:
     branches: [main, feature/rentalapp-parity]
