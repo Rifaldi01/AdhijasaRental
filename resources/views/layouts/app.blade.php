@@ -20,34 +20,62 @@
     <aside class="sidebar" id="appSidebar" aria-label="Navigasi utama">
         <a href="{{ route('dashboard') }}" class="brand"><span class="brand-logo-wrap"><img src="{{ asset('logo/logo-adhijasa.png') }}" alt="Logo Adhijasa" class="brand-logo"></span><span class="brand-copy"><strong>ADHIJASA</strong><small>RENTAL MANAGEMENT</small></span></a>
         <div class="sidebar-label">WORKSPACE</div>
-        <nav class="sidebar-nav">
+        <nav class="sidebar-nav" aria-label="Menu aplikasi">
             <a href="{{ route('dashboard') }}" class="sidebar-link {{ request()->routeIs('dashboard') ? 'active' : '' }}"><i class="bi bi-grid-1x2"></i><span>Dashboard</span></a>
-            <div class="sidebar-label sidebar-label-spaced">OPERASIONAL</div>
+
             @if(auth()->user()->hasAnyRole(['superAdmin', 'manager', 'admin']))
-            <a href="{{ route('customers.index') }}" class="sidebar-link {{ request()->routeIs('customers.*') ? 'active' : '' }}"><i class="bi bi-people"></i><span>Data Customer</span></a>
-            <a href="{{ route('rentals.index') }}" class="sidebar-link {{ request()->routeIs('rentals.*') ? 'active' : '' }}"><i class="bi bi-clipboard2-check"></i><span>Data Rental</span></a>
-            <a href="{{ route('problems.index') }}" class="sidebar-link {{ request()->routeIs('problems.*') ? 'active' : '' }}"><i class="bi bi-exclamation-diamond"></i><span>Kendala Rental</span></a>
-            <a href="{{ route('maintenances.index') }}" class="sidebar-link {{ request()->routeIs('maintenances.*') ? 'active' : '' }}"><i class="bi bi-tools"></i><span>Maintenance Item</span></a>
-            <a href="{{ route('maintenance-accessories.index') }}" class="sidebar-link {{ request()->routeIs('maintenance-accessories.*') ? 'active' : '' }}"><i class="bi bi-wrench-adjustable"></i><span>Maintenance Accessories</span></a>
-            @if(auth()->user()->hasAnyRole(['superAdmin','manager','admin']))
-            <a href="{{ route('services.index') }}" class="sidebar-link {{ request()->routeIs('services.*') ? 'active' : '' }}"><i class="bi bi-gear-wide-connected"></i><span>Data Service</span></a>
-            <a href="{{ route('banks.index') }}" class="sidebar-link {{ request()->routeIs('banks.*') ? 'active' : '' }}"><i class="bi bi-bank"></i><span>Data Bank</span></a>
-            <a href="{{ route('reports.index') }}" class="sidebar-link {{ request()->routeIs('reports.*') ? 'active' : '' }}"><i class="bi bi-bar-chart"></i><span>Laporan</span></a>
+                <details class="sidebar-group" {{ request()->routeIs('customers.*', 'rentals.*', 'problems.*') ? 'open' : '' }}>
+                    <summary class="sidebar-group-toggle"><i class="bi bi-calendar2-check"></i><span>Rental</span><i class="bi bi-chevron-down sidebar-chevron"></i></summary>
+                    <div class="sidebar-submenu">
+                        <a href="{{ route('customers.index') }}" class="sidebar-link {{ request()->routeIs('customers.*') ? 'active' : '' }}"><i class="bi bi-people"></i><span>Data Customer</span></a>
+                        <a href="{{ route('rentals.index') }}" class="sidebar-link {{ request()->routeIs('rentals.*') ? 'active' : '' }}"><i class="bi bi-clipboard2-check"></i><span>Data Rental</span></a>
+                        <a href="{{ route('problems.index') }}" class="sidebar-link {{ request()->routeIs('problems.*') ? 'active' : '' }}"><i class="bi bi-exclamation-diamond"></i><span>Kendala Rental</span></a>
+                    </div>
+                </details>
+
+                <details class="sidebar-group" {{ request()->routeIs('maintenances.*', 'maintenance-accessories.*', 'services.*') ? 'open' : '' }}>
+                    <summary class="sidebar-group-toggle"><i class="bi bi-tools"></i><span>Maintenance & Service</span><i class="bi bi-chevron-down sidebar-chevron"></i></summary>
+                    <div class="sidebar-submenu">
+                        <a href="{{ route('maintenances.index') }}" class="sidebar-link {{ request()->routeIs('maintenances.*') ? 'active' : '' }}"><i class="bi bi-tools"></i><span>Maintenance Item</span></a>
+                        <a href="{{ route('maintenance-accessories.index') }}" class="sidebar-link {{ request()->routeIs('maintenance-accessories.*') ? 'active' : '' }}"><i class="bi bi-wrench-adjustable"></i><span>Maintenance Accessories</span></a>
+                        <a href="{{ route('services.index') }}" class="sidebar-link {{ request()->routeIs('services.*') ? 'active' : '' }}"><i class="bi bi-gear-wide-connected"></i><span>Data Service</span></a>
+                    </div>
+                </details>
             @endif
+
+            <details class="sidebar-group" {{ request()->routeIs('accessories.*', 'stock-movements.*', 'items.*', 'transfers.*', 'rental-divisi.*', 'divisions.*', 'categories.*') ? 'open' : '' }}>
+                <summary class="sidebar-group-toggle"><i class="bi bi-boxes"></i><span>Inventaris & Stok</span><i class="bi bi-chevron-down sidebar-chevron"></i></summary>
+                <div class="sidebar-submenu">
+                    <a href="{{ route('accessories.index') }}" class="sidebar-link {{ request()->routeIs('accessories.*') ? 'active' : '' }}"><i class="bi bi-boxes"></i><span>Data Accessories</span></a>
+                    <a href="{{ route('stock-movements.index') }}" class="sidebar-link {{ request()->routeIs('stock-movements.*') ? 'active' : '' }}"><i class="bi bi-clock-history"></i><span>Riwayat Stok</span></a>
+                    <a href="{{ route('items.index') }}" class="sidebar-link {{ request()->routeIs('items.*') ? 'active' : '' }}"><i class="bi bi-upc-scan"></i><span>Data Item</span></a>
+                    <a href="{{ route('transfers.index') }}" class="sidebar-link {{ request()->routeIs('transfers.*') ? 'active' : '' }}"><i class="bi bi-arrow-left-right"></i><span>Transfer Stok</span></a>
+                        <a href="{{ route('rental-divisi.index') }}" class="sidebar-link {{ request()->routeIs('rental-divisi.*') ? 'active' : '' }}"><i class="bi bi-building-check"></i><span>Peminjaman Divisi</span></a>
+                    <a href="{{ route('divisions.index') }}" class="sidebar-link {{ request()->routeIs('divisions.*') ? 'active' : '' }}"><i class="bi bi-building"></i><span>Divisi</span></a>
+                    <a href="{{ route('categories.index') }}" class="sidebar-link {{ request()->routeIs('categories.*') ? 'active' : '' }}"><i class="bi bi-tags"></i><span>Kategori</span></a>
+                </div>
+            </details>
+
+            @if(auth()->user()->hasAnyRole(['superAdmin', 'manager', 'admin']))
+                <details class="sidebar-group" {{ request()->routeIs('banks.*', 'reports.*') ? 'open' : '' }}>
+                    <summary class="sidebar-group-toggle"><i class="bi bi-graph-up-arrow"></i><span>Laporan & Keuangan</span><i class="bi bi-chevron-down sidebar-chevron"></i></summary>
+                    <div class="sidebar-submenu">
+                        <a href="{{ route('banks.index') }}" class="sidebar-link {{ request()->routeIs('banks.*') ? 'active' : '' }}"><i class="bi bi-bank"></i><span>Data Bank</span></a>
+                        <a href="{{ route('reports.index') }}" class="sidebar-link {{ request()->routeIs('reports.*') ? 'active' : '' }}"><i class="bi bi-bar-chart"></i><span>Laporan</span></a>
+                    </div>
+                </details>
             @endif
-            <a href="{{ route('accessories.index') }}" class="sidebar-link {{ request()->routeIs('accessories.*') ? 'active' : '' }}"><i class="bi bi-boxes"></i><span>Data Accessories</span></a>
-            <a href="{{ route('stock-movements.index') }}" class="sidebar-link {{ request()->routeIs('stock-movements.*') ? 'active' : '' }}"><i class="bi bi-clock-history"></i><span>Riwayat Stok</span></a>
-            <a href="{{ route('items.index') }}" class="sidebar-link {{ request()->routeIs('items.*') ? 'active' : '' }}"><i class="bi bi-upc-scan"></i><span>Data Item</span></a>
-            <a href="{{ route('transfers.index') }}" class="sidebar-link {{ request()->routeIs('transfers.*') ? 'active' : '' }}"><i class="bi bi-arrow-left-right"></i><span>Transfer Stok</span></a>
-            <a href="{{ route('rental-divisi.index') }}" class="sidebar-link {{ request()->routeIs('rental-divisi.*') ? 'active' : '' }}"><i class="bi bi-building-check"></i><span>Peminjaman Divisi</span></a>
-            <a href="{{ route('divisions.index') }}" class="sidebar-link {{ request()->routeIs('divisions.*') ? 'active' : '' }}"><i class="bi bi-building"></i><span>Divisi</span></a>
-            <a href="{{ route('categories.index') }}" class="sidebar-link {{ request()->routeIs('categories.*') ? 'active' : '' }}"><i class="bi bi-tags"></i><span>Kategori</span></a>
+
             @if(auth()->user()->hasAnyRole(['superAdmin', 'manager']))
-                <div class="sidebar-label sidebar-label-spaced">MANAJEMEN</div>
-                @if(auth()->user()->hasRole('superAdmin'))
-                <a href="{{ route('superadmin.users.index') }}" class="sidebar-link {{ request()->routeIs('superadmin.users.*') ? 'active' : '' }}"><i class="bi bi-person-gear"></i><span>Manajemen Pengguna</span></a>
-                @endif
-                <a href="#" class="sidebar-link is-disabled" aria-disabled="true"><i class="bi bi-plug"></i><span>Integrasi Sistem</span><em>Segera</em></a>
+                <details class="sidebar-group" {{ request()->routeIs('superadmin.users.*') ? 'open' : '' }}>
+                    <summary class="sidebar-group-toggle"><i class="bi bi-sliders"></i><span>Manajemen</span><i class="bi bi-chevron-down sidebar-chevron"></i></summary>
+                    <div class="sidebar-submenu">
+                        @if(auth()->user()->hasRole('superAdmin'))
+                            <a href="{{ route('superadmin.users.index') }}" class="sidebar-link {{ request()->routeIs('superadmin.users.*') ? 'active' : '' }}"><i class="bi bi-person-gear"></i><span>Manajemen Pengguna</span></a>
+                        @endif
+                        <a href="#" class="sidebar-link is-disabled" aria-disabled="true"><i class="bi bi-plug"></i><span>Integrasi Sistem</span><em>Segera</em></a>
+                    </div>
+                </details>
             @endif
         </nav>
         <div class="sidebar-bottom">
