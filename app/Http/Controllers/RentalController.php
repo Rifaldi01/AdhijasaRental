@@ -6,6 +6,8 @@ use App\Models\Customer;
 use App\Models\Rental;
 use App\Models\RentalAccessory;
 use App\Models\RentalItem;
+use App\Models\RentalDivision;
+use App\Models\RentalAccessoryStock;
 use App\Models\RentalStockMovement;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -39,6 +41,7 @@ class RentalController extends Controller
         return view('rentals.form', [
             'rental' => new Rental(),
             'customers' => Customer::orderBy('name')->get(),
+            'divisions' => RentalDivision::where('is_active', true)->orderBy('name')->get(),
             'items' => RentalItem::where('status', 'available')->orderBy('name')->get(),
             'accessories' => RentalAccessory::where('is_active', true)->orderBy('name')->get(),
         ]);
@@ -51,6 +54,8 @@ class RentalController extends Controller
         DB::transaction(function () use ($data, $request) {
             $rental = Rental::create([
                 'customer_id' => $data['customer_id'],
+                'division_id' => $data['division_id'],
+                'division_id' => $data['division_id'],
                 'item_id' => array_values(array_unique($data['item_id'])),
                 'tgl_inv' => $data['tgl_inv'] ?? now()->toDateString(),
                 'total_invoice' => (string) ($data['total_invoice'] ?? 0),
@@ -91,6 +96,7 @@ class RentalController extends Controller
         return view('rentals.form', [
             'rental' => $rental->load('accessories'),
             'customers' => Customer::orderBy('name')->get(),
+            'divisions' => RentalDivision::where('is_active', true)->orderBy('name')->get(),
             'items' => RentalItem::where(function ($query) use ($rental) {
                 $query->where('status', 'available')->orWhereIn('id', $rental->item_id ?? []);
             })->orderBy('name')->get(),
@@ -139,7 +145,7 @@ class RentalController extends Controller
 
             $itemIds = $rental->item_id ?? [];
             $items = RentalItem::whereIn('id', $itemIds)->lockForUpdate()->get();
-            if ($items->count() !== count($itemIds) || $items->contains(fn ($item) => $item->status !== 'available')) {
+            if ($items->count() !== count($itemIds) || $items->contains(fn ($item) => $item->status !== 'available' || (int) $item->division_id !== (int) $rental->division_id)) {
                 throw ValidationException::withMessages(['item_id' => 'Satu atau lebih item sudah tidak tersedia.']);
             }
 
@@ -153,11 +159,17 @@ class RentalController extends Controller
                 if ($locked->stock < $qty) {
                     throw ValidationException::withMessages(['accessories' => "Stok {$locked->name} tidak mencukupi."]);
                 }
-                $before = $locked->stock;
+                $stock = RentalAccessoryStock::where('accessory_id', $locked->id)
+                    ->where('division_id', $rental->division_id)->lockForUpdate()->first();
+                if (! $stock || $stock->available_quantity < $qty) {
+                    throw ValidationException::withMessages(['accessories' => "Stok {$locked->name} di divisi rental tidak mencukupi."]);
+                }
+                $before = $stock->quantity;
+                $stock->decrement('quantity', $qty);
                 $locked->decrement('stock', $qty);
                 RentalStockMovement::create([
                     'accessory_id' => $locked->id,
-                    'division_id' => null,
+                    'division_id' => $rental->division_id,
                     'movement_type' => 'rental_out',
                     'quantity' => $qty,
                     'stock_before' => $before,
@@ -191,11 +203,20 @@ class RentalController extends Controller
             foreach ($rental->accessories as $accessory) {
                 $locked = RentalAccessory::whereKey($accessory->id)->lockForUpdate()->firstOrFail();
                 $qty = (int) $accessory->pivot->quantity;
-                $before = $locked->stock;
+                $stock = RentalAccessoryStock::where('accessory_id', $locked->id)
+                    ->where('division_id', $rental->division_id)->lockForUpdate()->first();
+                if (! $stock) {
+                    $stock = RentalAccessoryStock::create([
+                        'accessory_id' => $locked->id, 'division_id' => $rental->division_id,
+                        'quantity' => 0, 'reserved_quantity' => 0,
+                    ]);
+                }
+                $before = $stock->quantity;
+                $stock->increment('quantity', $qty);
                 $locked->increment('stock', $qty);
                 RentalStockMovement::create([
                     'accessory_id' => $locked->id,
-                    'division_id' => null,
+                    'division_id' => $rental->division_id,
                     'movement_type' => 'rental_return',
                     'quantity' => $qty,
                     'stock_before' => $before,
@@ -226,6 +247,7 @@ class RentalController extends Controller
     {
         return $request->validate([
             'customer_id' => ['required', 'exists:customers,id'],
+            'division_id' => ['required', 'exists:rental_divisions,id'],
             'item_id' => ['required', 'array', 'min:1'],
             'item_id.*' => ['required', 'distinct', 'exists:rental_items,id'],
             'accessories' => ['nullable', 'array'],
