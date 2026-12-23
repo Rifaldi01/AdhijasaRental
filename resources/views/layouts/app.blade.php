@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="theme-color" content="#173f36">
+    <meta name="theme-color" content="#0b1b5e">
     <title>@yield('title', 'Dashboard') · {{ config('app.name', 'AdhijasaRental') }}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,7 +17,7 @@
 <div class="app-shell {{ auth()->check() ? '' : 'guest-shell' }}">
     @auth
     <aside class="sidebar" id="appSidebar">
-        <a href="{{ route('dashboard') }}" class="brand"><span class="brand-mark"><i class="bi bi-box-seam"></i></span><span class="brand-copy"><strong>ADHIJASA</strong><small>RENTAL MANAGEMENT</small></span></a>
+        <a href="{{ route('dashboard') }}" class="brand"><span class="brand-logo-wrap"><img src="{{ asset('logo/logo-adhijasa.png') }}" alt="Logo Adhijasa" class="brand-logo"></span><span class="brand-copy"><strong>ADHIJASA</strong><small>RENTAL MANAGEMENT</small></span></a>
         <div class="sidebar-label">WORKSPACE</div>
         <nav class="sidebar-nav">
             <a href="{{ route('dashboard') }}" class="sidebar-link {{ request()->routeIs('dashboard') ? 'active' : '' }}"><i class="bi bi-grid-1x2"></i><span>Dashboard</span></a>
