@@ -49,6 +49,7 @@ class RentalItemController extends Controller
 
     public function edit(RentalItem $item): View
     {
+        abort_unless(in_array($item->status, ['available','maintenance','retired'], true), 403, 'Item sedang dirental atau transfer.');
         return view('items.form', [
             'item' => $item,
             'categories' => RentalCategory::orderBy('name')->get(),
@@ -58,6 +59,7 @@ class RentalItemController extends Controller
 
     public function update(Request $request, RentalItem $item): RedirectResponse
     {
+        abort_unless(in_array($item->status, ['available','maintenance','retired'], true), 403, 'Item sedang dirental atau transfer.');
         $data = $this->validated($request, $item);
         if ($request->hasFile('image')) {
             if ($item->image_path) Storage::disk('public')->delete($item->image_path);
