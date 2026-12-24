@@ -52,6 +52,7 @@ class RentalController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $data = $this->validated($request);
+        $this->ensureSelectedItemsAvailableInDivision($data);
 
         DB::transaction(function () use ($data, $request) {
             $rental = Rental::create([
@@ -111,6 +112,7 @@ class RentalController extends Controller
     {
         abort_unless($rental->status === 0, 403, 'Hanya rental yang belum disetujui yang dapat diubah.');
         $data = $this->validated($request, $rental);
+        $this->ensureSelectedItemsAvailableInDivision($data);
 
         DB::transaction(function () use ($data, $rental) {
             $rental->update([
@@ -147,10 +149,27 @@ class RentalController extends Controller
                 throw ValidationException::withMessages(['rental' => 'Rental ini sudah diproses.']);
             }
 
-            $itemIds = $rental->item_id ?? [];
-            $items = RentalItem::whereIn('id', $itemIds)->lockForUpdate()->get();
-            if ($items->count() !== count($itemIds) || $items->contains(fn ($item) => $item->status !== 'available' || (int) $item->division_id !== (int) $rental->division_id)) {
-                throw ValidationException::withMessages(['item_id' => 'Satu atau lebih item sudah tidak tersedia.']);
+            $itemIds = array_values(array_unique($rental->item_id ?? []));
+            $items = RentalItem::with('division')->whereIn('id', $itemIds)->lockForUpdate()->get();
+
+            if ($items->count() !== count($itemIds)) {
+                $foundIds = $items->pluck('id')->all();
+                $missingIds = array_values(array_diff($itemIds, $foundIds));
+                throw ValidationException::withMessages([
+                    'item_id' => 'Item rental tidak ditemukan atau sudah diarsipkan (ID: '.implode(', ', $missingIds).'). Perbarui daftar item rental terlebih dahulu.',
+                ]);
+            }
+
+            $unavailableItems = $items->filter(fn ($item) => $item->status !== 'available');
+            if ($unavailableItems->isNotEmpty()) {
+                $details = $unavailableItems->map(fn ($item) => $item->name.' ('.$item->serial_number.') berstatus '.$item->status)->implode('; ');
+                throw ValidationException::withMessages(['item_id' => 'Item tidak dapat disetujui karena sedang tidak tersedia: '.$details.'.']);
+            }
+
+            $wrongDivisionItems = $items->filter(fn ($item) => (int) $item->division_id !== (int) $rental->division_id);
+            if ($wrongDivisionItems->isNotEmpty()) {
+                $details = $wrongDivisionItems->map(fn ($item) => $item->name.' ('.$item->serial_number.') berada di divisi '.($item->division?->name ?? 'belum ditentukan'))->implode('; ');
+                throw ValidationException::withMessages(['item_id' => 'Divisi item tidak sesuai dengan divisi pada rental. Item bermasalah: '.$details.'. Silakan edit rental dan pilih item dari divisi yang benar atau lakukan transfer barang terlebih dahulu.']);
             }
 
             foreach ($items as $item) {
@@ -275,6 +294,28 @@ class RentalController extends Controller
             'keterangan_item' => ['nullable', 'string', 'max:2000'],
             'keterangan_acces' => ['nullable', 'string', 'max:2000'],
         ]);
+    }
+
+    private function ensureSelectedItemsAvailableInDivision(array $data): void
+    {
+        $items = RentalItem::whereIn('id', $data['item_id'])->get();
+        $invalid = $items->filter(fn ($item) =>
+            $item->status !== 'available' ||
+            (int) $item->division_id !== (int) $data['division_id']
+        );
+
+        if ($invalid->isNotEmpty()) {
+            $details = $invalid->map(function ($item) {
+                $reason = $item->status !== 'available'
+                    ? 'status '.$item->status
+                    : 'berada di divisi lain';
+                return $item->name.' ('.$item->serial_number.') - '.$reason;
+            })->implode('; ');
+
+            throw ValidationException::withMessages([
+                'item_id' => 'Item yang dipilih harus berstatus tersedia dan berada di divisi peminjaman. Periksa: '.$details.'.',
+            ]);
+        }
     }
 
     private function accessoryPivot(array $data): array

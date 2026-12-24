@@ -16,7 +16,7 @@
         <div class="col-md-6"><label class="form-label">Divisi peminjaman *</label><select name="division_id" class="form-select" required><option value="">Pilih divisi</option>@foreach($divisions as $division)<option value="{{ $division->id }}" @selected(old('division_id', $rental->division_id)==$division->id)>{{ $division->name }}</option>@endforeach</select></div>
         <div class="col-md-6"><label class="form-label">Customer *</label><select name="customer_id" class="form-select" required><option value="">Pilih customer</option>@foreach($customers as $customer)<option value="{{ $customer->id }}" @selected(old('customer_id', $rental->customer_id)==$customer->id)>{{ $customer->name }} — {{ $customer->phone }}</option>@endforeach</select>@error('customer_id')<small class="text-danger">{{ $message }}</small>@enderror</div>
         <div class="col-md-6"><label class="form-label">Nomor invoice</label><input name="no_inv" class="form-control" value="{{ old('no_inv', $rental->no_inv) }}" placeholder="Otomatis jika kosong"></div>
-        <div class="col-12"><label class="form-label">Item / serial number *</label><select name="item_id[]" class="form-select" multiple size="6" required>@foreach($items as $item)<option value="{{ $item->id }}" @selected(in_array($item->id, old('item_id', $rental->item_id ?? [])))>{{ $item->name }} — {{ $item->serial_number }}</option>@endforeach</select><small class="text-muted">Gunakan Ctrl / Command untuk memilih lebih dari satu item.</small>@error('item_id')<small class="d-block text-danger">{{ $message }}</small>@enderror</div>
+        <div class="col-12"><label class="form-label">Item / serial number *</label><select name="item_id[]" class="form-select" multiple size="6" required>@foreach($items as $item)<option value="{{ $item->id }}" @selected(in_array($item->id, old('item_id', $rental->item_id ?? []))) data-division="{{ $item->division_id }}">{{ $item->name }} — {{ $item->serial_number }} ({{ $item->division?->name ?? 'Tanpa divisi' }})</option>@endforeach</select><small class="text-muted">Gunakan Ctrl / Command untuk memilih lebih dari satu item.</small>@error('item_id')<small class="d-block text-danger">{{ $message }}</small>@enderror</div>
         <div class="col-12"><label class="form-label">Accessories</label>
             <div class="table-responsive"><table class="table table-sm"><thead><tr><th>Accessories</th><th>Stok tersedia</th><th style="width:180px">Jumlah</th></tr></thead><tbody>
             @foreach($accessories as $accessory)
@@ -43,4 +43,25 @@
     <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top"><a href="{{ route('rentals.index') }}" class="btn btn-light">Batal</a><button class="btn btn-primary" type="submit">Simpan Rental</button></div>
 </form>
 </section>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const divisionSelect = document.querySelector('select[name="division_id"]');
+    const itemSelect = document.querySelector('select[name="item_id[]"]');
+    if (!divisionSelect || !itemSelect) return;
+
+    const filterItemsByDivision = () => {
+        const divisionId = divisionSelect.value;
+        Array.from(itemSelect.options).forEach(option => {
+            if (!option.value) return;
+            const matches = divisionId !== '' && option.dataset.division === divisionId;
+            option.hidden = !matches;
+            option.disabled = !matches;
+            if (!matches) option.selected = false;
+        });
+    };
+
+    divisionSelect.addEventListener('change', filterItemsByDivision);
+    filterItemsByDivision();
+});
+</script>
 @endsection
